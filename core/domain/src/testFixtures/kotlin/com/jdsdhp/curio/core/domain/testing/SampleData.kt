@@ -4,6 +4,7 @@ import com.jdsdhp.curio.core.domain.model.ArtObjectDetail
 import com.jdsdhp.curio.core.domain.model.ArtObjectSummary
 import com.jdsdhp.curio.core.domain.model.Dimension
 import com.jdsdhp.curio.core.domain.model.Maker
+import com.jdsdhp.curio.core.domain.model.SearchPage
 
 /** Builds an [ArtObjectSummary] with every field filled; override only what a test cares about. */
 fun sampleArtObjectSummary(
@@ -54,3 +55,7 @@ fun sampleArtObjectDetail(
     imageUrl = imageUrl,
     collectionPageUrl = collectionPageUrl,
 )
+
+/** A single, last page holding [items]: by default the whole result of a search. */
+fun singleSearchPage(items: List<ArtObjectSummary>, totalCount: Int = items.size): SearchPage =
+    SearchPage(items = items, totalCount = totalCount, nextPage = null)

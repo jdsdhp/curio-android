@@ -7,6 +7,7 @@ import com.jdsdhp.curio.core.data.remote.dto.ObjectMetaDto
 import com.jdsdhp.curio.core.data.remote.dto.ObjectRecordDto
 import com.jdsdhp.curio.core.data.remote.dto.ObjectResponseDto
 import com.jdsdhp.curio.core.data.remote.dto.PrimaryMakerDto
+import com.jdsdhp.curio.core.data.remote.dto.SearchInfoDto
 import com.jdsdhp.curio.core.data.remote.dto.SearchRecordDto
 import com.jdsdhp.curio.core.data.remote.dto.SearchResponseDto
 import com.jdsdhp.curio.core.data.remote.dto.TextDto
@@ -16,6 +17,7 @@ import com.jdsdhp.curio.core.domain.model.ArtObjectDetail
 import com.jdsdhp.curio.core.domain.model.ArtObjectSummary
 import com.jdsdhp.curio.core.domain.model.Dimension
 import com.jdsdhp.curio.core.domain.model.Maker
+import com.jdsdhp.curio.core.domain.model.SearchPage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -60,8 +62,53 @@ class CatalogMappersTest {
     }
 
     @Test
+    fun `a page before the last reported page links to the next one`() {
+        val page = Fixtures.search(Fixtures.SEARCH_DRAGON).toSearchPage(page = 1)
+
+        assertEquals(listOf("O895659", "O14542", "O16236", "O92595"), page.items.map { it.id })
+        assertEquals(3418, page.totalCount, "the API's total, not the number of items on the page")
+        assertEquals(2, page.nextPage)
+    }
+
+    @Test
+    fun `the last reported page has no next page`() {
+        val page = Fixtures.search(Fixtures.SEARCH_DRAGON_LAST_PAGE).toSearchPage(page = 171)
+
+        assertEquals(listOf("O55930", "O87285"), page.items.map { it.id })
+        assertEquals(3418, page.totalCount)
+        assertNull(page.nextPage)
+    }
+
+    @Test
+    fun `a page past the last one is empty and has no next page`() {
+        val page = Fixtures.search(Fixtures.SEARCH_DRAGON_PAST_LAST_PAGE).toSearchPage(page = 172)
+
+        assertEquals(SearchPage(items = emptyList(), totalCount = 3418, nextPage = null), page)
+    }
+
+    @Test
+    fun `the next page is the requested page plus one, not the page the API echoes`() {
+        val response = SearchResponseDto(info = SearchInfoDto(recordCount = 100, pages = 5), records = emptyList())
+
+        assertEquals(listOf(2, 3, 5, null, null), listOf(1, 2, 4, 5, 6).map { response.toSearchPage(it).nextPage })
+    }
+
+    @Test
+    fun `search with no match maps to the empty page`() {
+        assertEquals(SearchPage.EMPTY, Fixtures.search(Fixtures.SEARCH_NO_RESULTS).toSearchPage(page = 1))
+    }
+
+    @Test
+    fun `a negative total from the API becomes zero`() {
+        val response = SearchResponseDto(info = SearchInfoDto(recordCount = -1, pages = 0), records = emptyList())
+
+        assertEquals(0, response.toSearchPage(page = 1).totalCount)
+    }
+
+    @Test
     fun `records without an id or with a repeated id are dropped`() {
         val response = SearchResponseDto(
+            info = SearchInfoDto(recordCount = 4, pages = 1),
             records = listOf(
                 SearchRecordDto(systemNumber = "O1", primaryTitle = "first"),
                 SearchRecordDto(systemNumber = " "),
@@ -76,6 +123,7 @@ class CatalogMappersTest {
     @Test
     fun `summary without an image has no thumbnail and maker role may be absent`() {
         val summary = SearchResponseDto(
+            info = SearchInfoDto(recordCount = 1, pages = 1),
             records = listOf(
                 SearchRecordDto(systemNumber = "O1", primaryMaker = PrimaryMakerDto(name = "Morris, William")),
             ),

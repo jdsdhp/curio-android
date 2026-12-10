@@ -13,8 +13,8 @@ import io.ktor.http.appendPathSegments
  * failure; translating those failures into domain errors is the repository's job ([apiCall]).
  */
 internal interface CatalogRemoteDataSource {
-    /** First page of objects matching [text]. */
-    suspend fun search(text: String): SearchResponseDto
+    /** Page [page] (from 1) of the objects matching [text]. */
+    suspend fun search(text: String, page: Int): SearchResponseDto
 
     /** The object with [systemNumber], which the caller has already validated ([SystemNumber]). */
     suspend fun getObject(systemNumber: String): ObjectResponseDto
@@ -25,12 +25,12 @@ internal interface CatalogRemoteDataSource {
  * goes through Ktor's parameter encoding and the id is appended as a single encoded path segment.
  */
 internal class KtorCatalogRemoteDataSource(private val client: HttpClient) : CatalogRemoteDataSource {
-    override suspend fun search(text: String): SearchResponseDto = client.get {
+    override suspend fun search(text: String, page: Int): SearchResponseDto = client.get {
         url {
             appendPathSegments("objects", "search")
             parameter("q", text)
             parameter("page_size", PAGE_SIZE)
-            parameter("page", 1)
+            parameter("page", page)
             // The app is about looking at objects: results without a picture are left out.
             parameter("images_exist", 1)
         }

@@ -6,7 +6,9 @@ import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.jdsdhp.curio.feature.catalog.preview.SearchEmptyPreview
 import com.jdsdhp.curio.feature.catalog.preview.SearchIdlePreview
+import com.jdsdhp.curio.feature.catalog.preview.SearchLoadingMorePreview
 import com.jdsdhp.curio.feature.catalog.preview.SearchLoadingPreview
+import com.jdsdhp.curio.feature.catalog.preview.SearchNextPageErrorPreview
 import com.jdsdhp.curio.feature.catalog.preview.SearchOfflinePreview
 import com.jdsdhp.curio.feature.catalog.preview.SearchResultsPreview
 import com.jdsdhp.curio.feature.catalog.testing.DEVICE_QUALIFIERS
@@ -54,6 +56,8 @@ class SearchScreenScreenshotTest(private val state: ScreenState, config: Preview
             ScreenState("Search_Idle") { SearchIdlePreview() },
             ScreenState("Search_Loading") { SearchLoadingPreview() },
             ScreenState("Search_Results") { SearchResultsPreview() },
+            ScreenState("Search_LoadingMore") { SearchLoadingMorePreview() },
+            ScreenState("Search_NextPageError") { SearchNextPageErrorPreview() },
             ScreenState("Search_Empty") { SearchEmptyPreview() },
             ScreenState("Search_Offline") { SearchOfflinePreview() },
         )

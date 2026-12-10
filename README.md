@@ -2,7 +2,7 @@
 
 Curio is a small Android app, written entirely in Jetpack Compose, for searching the collections of
 the Victoria and Albert Museum in London. It searches as you type, lists the matching objects with
-a thumbnail, title, maker, place and date, and opens a detail screen with the object's image, facts,
+a thumbnail, title, maker, place and date, loads more as you scroll, and opens a detail screen with the object's image, facts,
 description and a link to its page on the museum's website.
 
 ## Screenshots
@@ -111,16 +111,18 @@ A data-flow walk-through of a search and a detail request is in
 
 ### Cache
 
-Search results are cached in memory per query by `InMemoryTtlCache` inside
+Search results are cached in memory per query and page by `InMemoryTtlCache` inside
 `DefaultCatalogRepository`. A valid entry is returned without a network call; an expired one is
 fetched again and replaced.
 
 - TTL of 3 minutes, measured on Android's elapsed-realtime clock: it keeps counting while the
   device sleeps, and changing the device time has no effect.
-- Keyed by `SearchQuery.cacheKey`: trimmed, inner whitespace (Unicode spaces included) collapsed,
-  lowercased. "Dragon Robe"
-  and " dragon  robe" share one entry.
-- At most 50 entries; when full, expired entries go first, then the least recently used one.
+- Keyed by `SearchQuery.cacheKey` and the page number. The cache key is trimmed, with inner
+  whitespace (Unicode spaces included) collapsed, and lowercased: "Dragon Robe" and
+  " dragon  robe" share their entries.
+- Each page expires on its own: a refetched first page leaves later pages that are still valid in
+  the cache.
+- At most 100 pages; when full, expired entries go first, then the least recently used one.
 - Only successes are stored. Failures and cancelled requests leave the cache untouched.
 - The mutex guards only map operations; no lock is held across the network call.
 - Object details are not cached.
@@ -140,6 +142,13 @@ Cancellation is cooperative all the way down: the use case and the repository ar
 and Ktor aborts the HTTP request when its coroutine is cancelled. `CancellationException` is never
 converted into an error: `apiCall`, the one place where exceptions become `DomainError`s, rethrows
 it when the caller was cancelled.
+
+The next page is requested in that same job when the user scrolls near the end of the list, so at
+most one request runs at a time, repeated scroll events start nothing new, and a new query cancels
+a next page in flight just like a first page. A page of a previous query is never appended;
+repeated objects are dropped by id. A failed next page keeps the results and ends the list with
+"Couldn't load more results" and a retry for that page. Paging is written by hand, without the
+Paging library: [ADR 0007](docs/adr/0007-search-pagination.md).
 
 The detail screen follows the same rule: `DetailViewModel` is scoped to its navigation entry, so
 leaving the screen clears it and cancels a load still in flight.
@@ -162,16 +171,16 @@ test cancellation.
 
 ## Testing
 
-363 tests, all on the JVM (Robolectric for UI); none needs an emulator or the network.
+431 tests, all on the JVM (Robolectric for UI); none needs an emulator or the network.
 
 | Layer | What is tested | Tools | Tests |
 | --- | --- | --- | --- |
-| Domain | Query normalisation (Unicode spaces included) and cache keys, both use cases against `FakeCatalogRepository`, `DomainResult`, the fake itself | kotlin.test, coroutines-test | 26 |
-| Data | Cache expiry boundaries, LRU with expired entries evicted first, concurrency, and a clock that counts deep sleep; repository cache hits, refetch after expiry, failures and cancellations not cached; HTTP requests, status mapping and cancellation; mapping of recorded API responses; DI graph | kotlin.test, coroutines-test, `TestTimeSource`, Ktor `MockEngine`, Robolectric | 71 |
-| Presentation: logic | `SearchViewModel` (debounce, cancellation, stale results, retry, process death), `DetailViewModel` (loading, not found, retry, cancellation), formatting of titles, subtitles, makers, dimensions and errors, DI graph, layer boundary | kotlin.test, coroutines-test, Turbine | 43 |
-| Presentation: screens | Search (13, including bidi isolation of the query) and detail (10) screen semantics and accessibility checks; screenshots of 5 states of each screen in 5 configurations (50) | Robolectric, Compose UI test, Roborazzi, Accessibility Test Framework | 73 |
-| Design system | Component screenshots (120), accessibility (9), color contrast (5), reduced motion (2) | Robolectric, Roborazzi, Accessibility Test Framework | 136 |
-| App | End-to-end search, open a result and come back (system back and top bar), detail load cancelled on leaving, back on search leaves the app (4); Koin graph verification (2); HTTPS-only image loading (3); image client timeouts and user agent (2); window resizing for the keyboard and launch theme in light and dark (3) | Robolectric, Compose UI test, koin-test, Ktor `MockEngine`, `FakeCatalogRepository` | 14 |
+| Domain | Query normalisation (Unicode spaces included) and cache keys, the search page model, both use cases (pages included) against `FakeCatalogRepository`, `DomainResult`, the fake itself | kotlin.test, coroutines-test | 35 |
+| Data | Cache expiry boundaries, LRU with expired entries evicted first, concurrency, and a clock that counts deep sleep; repository cache hits, refetch after expiry, failures and cancellations not cached, per page; HTTP requests (the page included), status mapping and cancellation; mapping of recorded API responses, paging info, last page and past it; DI graph | kotlin.test, coroutines-test, `TestTimeSource`, Ktor `MockEngine`, Robolectric | 89 |
+| Presentation: logic | `SearchViewModel` (debounce, cancellation, stale results, retry, process death; pagination: append, end of results, one request at a time, de-duplication, next-page error and retry, a new query cancelling a page in flight), `DetailViewModel` (loading, not found, retry, cancellation), formatting of titles, subtitles, makers, dimensions and errors, DI graph, layer boundary | kotlin.test, coroutines-test, Turbine | 61 |
+| Presentation: screens | Search (24, including bidi isolation of the query, the footer while loading more and after a failure, when the end is reported, and the scroll position kept on append and recreation) and detail (10) screen semantics and accessibility checks; screenshots of 7 search states and 5 detail states in 5 configurations (60) | Robolectric, Compose UI test, Roborazzi, Accessibility Test Framework | 94 |
+| Design system | Component screenshots (120), accessibility (10), color contrast (5), reduced motion (2) | Robolectric, Roborazzi, Accessibility Test Framework | 137 |
+| App | End-to-end search, scroll to a second page, open a result and come back (system back and top bar), detail load cancelled on leaving, back on search leaves the app (5); Koin graph verification (2); HTTPS-only image loading (3); image client timeouts and user agent (2); window resizing for the keyboard and launch theme in light and dark (3) | Robolectric, Compose UI test, koin-test, Ktor `MockEngine`, `FakeCatalogRepository` | 15 |
 
 ## Quality gates and CI
 
@@ -201,8 +210,8 @@ Android 13 and later; object data from the museum is in English. Details in
 
 ## Trade-offs and what was left out
 
-- **Pagination.** Only the first 20 results are shown; enough to demonstrate search, and paging
-  would not change the cache or cancellation decisions.
+- **Deep paging.** The API serves about the first 10,000 matches of a query (499 pages of 20); a
+  broader query stops there, while the header still shows every match.
 - **Disk cache.** Entries live for 3 minutes, so keeping them across process death gains little,
   and results are cheap to fetch again; after process death the saved query is searched again.
 - **Adaptive list-detail layout.** The app uses one pane at every width; a two-pane layout for large
@@ -211,8 +220,9 @@ Android 13 and later; object data from the museum is in English. Details in
   small enough that startup is not a concern yet.
 - **In-flight de-duplication.** Two identical searches at the same moment can both reach the
   network; the ViewModel cancels the previous search first, so it does not happen in normal use.
-- **Connectivity.** Nothing observes the network: after an offline error, "Try again" reloads, and
-  results already on screen stay until the query changes, even once their cache entry expires.
+- **Connectivity.** Nothing observes the network: after an offline error, including one at the
+  end of the list, "Try again" reloads, and results already on screen stay until the query changes,
+  even once their cache entry expires.
 - **Language of museum data.** Records come from the museum in English and are shown as they are in
   the Spanish interface too, without a language span, so a Spanish screen reader voice reads them.
 - **Phone landscape.** The top bar and search field keep their size, so about two and a half

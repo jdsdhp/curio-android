@@ -21,13 +21,19 @@ cache must behave correctly when a fetch is cancelled or fails.
   and unlike `System.nanoTime()` (behind `TimeSource.Monotonic`) it keeps counting in deep sleep, so
   an entry stored before the screen went off has expired when the device wakes 30 minutes later.
   Tests inject a `TestTimeSource`.
-- **Key**: `SearchQuery.cacheKey`, the normalised query (trimmed, inner whitespace collapsed,
-  including Unicode spaces such as a pasted non-breaking space) lowercased. "Dragon Robe" and "  dragon   robe " share one entry. The text sent to the API keeps
-  the user's casing.
-- **Size**: at most 50 entries (`DEFAULT_MAX_ENTRIES`); when full, expired entries are dropped
-  first, then the least recently used entry (read or written) is evicted. A `LinkedHashMap` in access order does the bookkeeping.
-- **What is stored**: only successes, including an empty result list. Failures and cancelled
-  fetches leave the cache untouched, so the next call tries the network again.
+- **Key**: `SearchPageKey`, made of `SearchQuery.cacheKey` and the page number. The cache key is
+  the normalised query (trimmed, inner whitespace collapsed, including Unicode spaces such as a
+  pasted non-breaking space) lowercased: "Dragon Robe" and "  dragon   robe " share their entries.
+  The text sent to the API keeps the user's casing. Each page of a query is a separate entry with
+  its own expiry ([0007](0007-search-pagination.md) explains why a refetched first page leaves
+  later valid pages in place).
+- **Size**: at most 100 entries (`DEFAULT_MAX_ENTRIES`), each one page of up to 20 results; when
+  full, expired entries are dropped first, then the least recently used entry (read or written) is
+  evicted. A `LinkedHashMap` in access order does the bookkeeping. The bound was 50 when only
+  first pages were cached; it was raised with pagination so that scrolling deep into one query does
+  not push out most other recent queries.
+- **What is stored**: only successes, including an empty page. Failures and cancelled fetches
+  leave the cache untouched, so the next call tries the network again.
 - **Locking**: a `Mutex` guards a few map operations per call. There is no `getOrPut`: the
   repository reads, fetches outside the lock, then writes. A slow request never blocks other
   readers, and cancellation and error handling stay in the repository.
@@ -38,7 +44,8 @@ per tap.
 
 ## Consequences
 
-- Going back and forth between recent queries within 3 minutes costs no network traffic.
+- Going back and forth between recent queries within 3 minutes costs no network traffic, for
+  every page that was loaded.
 - The cache is lost when the process dies. The search text is restored from `SavedStateHandle`
   and searched again.
 - Two identical searches running at the same moment may both reach the network; there is no
@@ -47,7 +54,7 @@ per tap.
 - The behaviour is covered at two levels: `InMemoryTtlCacheTest` (expiry boundaries, LRU,
   expired entries evicted first, concurrency), `ElapsedRealtimeTimeSourceTest` (the clock counts
   time asleep) and `DefaultCatalogRepositoryTest` (hit without a remote call, refetch after
-  expiry, failures and cancellations not cached).
+  expiry, failures and cancellations not cached, each of them per page).
 
 ## Alternatives considered
 

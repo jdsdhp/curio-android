@@ -8,18 +8,21 @@ import com.jdsdhp.curio.core.designsystem.icon.CurioIcons
 import com.jdsdhp.curio.core.domain.model.DomainError
 import com.jdsdhp.curio.feature.catalog.R
 
-/** Explains [error] in words and an icon, with a button that retries. */
+/**
+ * Explains [error] in words and an icon, with a button that retries. [title] defaults to a
+ * headline for the kind of error; a caller can name what failed instead, and the body still
+ * explains why.
+ */
 @Composable
-internal fun ErrorStatus(error: DomainError, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ErrorStatus(
+    error: DomainError,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    title: String = stringResource(error.toErrorKind().titleRes()),
+) {
     val kind = error.toErrorKind()
     StatusMessage(
-        title = stringResource(
-            when (kind) {
-                ErrorKind.Offline -> R.string.catalog_error_offline_title
-                ErrorKind.ServiceUnavailable -> R.string.catalog_error_service_title
-                ErrorKind.Unexpected -> R.string.catalog_error_unexpected_title
-            },
-        ),
+        title = title,
         body = stringResource(
             when (kind) {
                 ErrorKind.Offline -> R.string.catalog_error_offline_body
@@ -32,4 +35,10 @@ internal fun ErrorStatus(error: DomainError, onRetry: () -> Unit, modifier: Modi
         onAction = onRetry,
         modifier = modifier,
     )
+}
+
+private fun ErrorKind.titleRes(): Int = when (this) {
+    ErrorKind.Offline -> R.string.catalog_error_offline_title
+    ErrorKind.ServiceUnavailable -> R.string.catalog_error_service_title
+    ErrorKind.Unexpected -> R.string.catalog_error_unexpected_title
 }
