@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Debug only: lets previews and screenshot tests lay out right to left under the ar-XB
+    pseudolocale, as the app does through its own android:supportsRtl.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:supportsRtl="true" />
+</manifest>
