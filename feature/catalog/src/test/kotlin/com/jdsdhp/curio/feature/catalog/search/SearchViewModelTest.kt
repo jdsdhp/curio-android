@@ -53,6 +53,10 @@ class SearchViewModelTest {
         repository.setSearchResult("dragon", DomainResult.Success(singleSearchPage(dragons)))
     }
 
+    /** Results of a search whose every match is loaded, as a single page answers. */
+    private fun allResults(query: String, items: List<ArtObjectSummary>) =
+        SearchUiState.Results(query, items, totalCount = items.size, nextPage = NextPageState.AllLoaded)
+
     private fun createViewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) =
         SearchViewModel(SearchObjectsUseCase(repository), savedStateHandle)
 
@@ -87,7 +91,7 @@ class SearchViewModelTest {
 
             viewModel.onQueryChange("ab")
             passDebounce()
-            assertEquals(SearchUiState.Results("ab", resultsAb), awaitItem())
+            assertEquals(allResults("ab", resultsAb), awaitItem())
 
             gateA.release()
             advanceUntilIdle()
@@ -96,7 +100,7 @@ class SearchViewModelTest {
 
         assertTrue(gateA.wasCancelled, "the search for \"a\" was cancelled")
         assertEquals(1, repository.searchCallCount("a"))
-        assertEquals(SearchUiState.Results("ab", resultsAb), viewModel.uiState.value)
+        assertEquals(allResults("ab", resultsAb), viewModel.uiState.value)
         assertEquals("ab", viewModel.query)
     }
 
@@ -112,14 +116,14 @@ class SearchViewModelTest {
         passDebounce()
         repository.release("ab")
         runCurrent()
-        assertEquals(SearchUiState.Results("ab", resultsAb), viewModel.uiState.value)
+        assertEquals(allResults("ab", resultsAb), viewModel.uiState.value)
 
         // The call for "a" was cancelled, yet it returns its results normally.
         repository.release("a")
         advanceUntilIdle()
 
         assertEquals(listOf("a"), repository.completedAfterCancellation)
-        assertEquals(SearchUiState.Results("ab", resultsAb), viewModel.uiState.value)
+        assertEquals(allResults("ab", resultsAb), viewModel.uiState.value)
     }
 
     @Test
@@ -146,7 +150,7 @@ class SearchViewModelTest {
         val viewModel = createViewModel()
         viewModel.onQueryChange("a")
         passDebounce()
-        assertEquals(SearchUiState.Results("a", resultsA), viewModel.uiState.value)
+        assertEquals(allResults("a", resultsA), viewModel.uiState.value)
 
         viewModel.onQueryChange("ab")
 
@@ -165,7 +169,7 @@ class SearchViewModelTest {
         advanceUntilIdle()
 
         assertEquals(listOf("dragon"), repository.searchCalls.map { it.text })
-        assertEquals(SearchUiState.Results("dragon", dragons), viewModel.uiState.value)
+        assertEquals(allResults("dragon", dragons), viewModel.uiState.value)
     }
 
     @Test
@@ -207,7 +211,7 @@ class SearchViewModelTest {
         advanceUntilIdle()
 
         assertEquals(1, repository.searchCalls.size)
-        assertEquals(SearchUiState.Results("dragon", dragons), viewModel.uiState.value)
+        assertEquals(allResults("dragon", dragons), viewModel.uiState.value)
         assertEquals("DRAGON", viewModel.query, "the field keeps exactly what was typed")
     }
 
@@ -252,7 +256,7 @@ class SearchViewModelTest {
 
         assertEquals(retriedAt, currentTime)
         assertEquals(2, repository.searchCallCount("dragon"))
-        assertEquals(SearchUiState.Results("dragon", dragons), viewModel.uiState.value)
+        assertEquals(allResults("dragon", dragons), viewModel.uiState.value)
     }
 
     @Test
@@ -264,7 +268,7 @@ class SearchViewModelTest {
         runCurrent()
 
         assertEquals(0L, currentTime)
-        assertEquals(SearchUiState.Results("dragon", dragons), viewModel.uiState.value)
+        assertEquals(allResults("dragon", dragons), viewModel.uiState.value)
         advanceUntilIdle()
         assertEquals(1, repository.searchCalls.size, "the debounced search was replaced, not added")
     }
@@ -279,7 +283,7 @@ class SearchViewModelTest {
         advanceUntilIdle()
 
         assertEquals(1, repository.searchCalls.size)
-        assertEquals(SearchUiState.Results("dragon", dragons), viewModel.uiState.value)
+        assertEquals(allResults("dragon", dragons), viewModel.uiState.value)
     }
 
     @Test
@@ -293,7 +297,7 @@ class SearchViewModelTest {
         viewModel.onSearchAction()
         runCurrent()
 
-        assertEquals(SearchUiState.Results("dragon", dragons), viewModel.uiState.value)
+        assertEquals(allResults("dragon", dragons), viewModel.uiState.value)
     }
 
     @Test
@@ -305,7 +309,7 @@ class SearchViewModelTest {
             viewModel.onQueryChange("dragon")
             assertEquals(SearchUiState.Loading, awaitItem())
             passDebounce()
-            assertEquals(SearchUiState.Results("dragon", dragons), awaitItem())
+            assertEquals(allResults("dragon", dragons), awaitItem())
         }
     }
 
@@ -320,7 +324,7 @@ class SearchViewModelTest {
 
         assertEquals("dragon", restored.query)
         assertEquals(0L, currentTime, "a restored query is searched without the debounce")
-        assertEquals(SearchUiState.Results("dragon", dragons), restored.uiState.value)
+        assertEquals(allResults("dragon", dragons), restored.uiState.value)
     }
 
     @Test
@@ -338,9 +342,324 @@ class SearchViewModelTest {
         assertTrue(gate.wasCancelled)
     }
 
+    // Pagination
+
+    private val page1 = listOf(sampleArtObjectSummary(id = "P1"), sampleArtObjectSummary(id = "P2"))
+    private val page2 = listOf(sampleArtObjectSummary(id = "P3"), sampleArtObjectSummary(id = "P4"))
+    private val page3 = listOf(sampleArtObjectSummary(id = "P5"))
+
+    /** Shows the first page of "vase", which has [pages] in all and reports [totalCount] matches. */
+    private fun TestScope.showFirstPage(
+        pages: List<List<ArtObjectSummary>> = listOf(page1, page2, page3),
+        totalCount: Int = 1234,
+    ): SearchViewModel {
+        repository.setSearchPages("vase", pages, totalCount)
+        val viewModel = createViewModel()
+        viewModel.onQueryChange("vase")
+        passDebounce()
+        return viewModel
+    }
+
+    private fun SearchViewModel.results() = assertIs<SearchUiState.Results>(uiState.value)
+
+    @Test
+    fun `the first page shows the total number of matches and that more can be loaded`() = runTest {
+        val viewModel = showFirstPage()
+
+        assertEquals(
+            SearchUiState.Results("vase", page1, totalCount = 1234, nextPage = NextPageState.Available),
+            viewModel.uiState.value,
+        )
+        assertEquals(listOf(1), repository.searchedPages("vase"))
+    }
+
+    @Test
+    fun `reaching the end appends the next page until every page is loaded`() = runTest {
+        val viewModel = showFirstPage()
+
+        viewModel.onEndReached()
+        assertEquals(NextPageState.Loading, viewModel.results().nextPage, "set in the same call")
+        runCurrent()
+        assertEquals(page1 + page2, viewModel.results().items)
+        assertEquals(NextPageState.Available, viewModel.results().nextPage)
+
+        viewModel.onEndReached()
+        runCurrent()
+
+        assertEquals(
+            SearchUiState.Results("vase", page1 + page2 + page3, totalCount = 1234, nextPage = NextPageState.AllLoaded),
+            viewModel.uiState.value,
+        )
+        assertEquals(listOf(1, 2, 3), repository.searchedPages("vase"))
+    }
+
+    @Test
+    fun `reaching the end after the last page requests nothing`() = runTest {
+        val viewModel = showFirstPage(pages = listOf(page1))
+        assertEquals(NextPageState.AllLoaded, viewModel.results().nextPage)
+
+        viewModel.onEndReached()
+        advanceUntilIdle()
+
+        assertEquals(listOf(1), repository.searchedPages("vase"))
+        assertEquals(NextPageState.AllLoaded, viewModel.results().nextPage)
+    }
+
+    @Test
+    fun `repeated end reports while a page loads start a single request`() = runTest {
+        val gate = repository.holdSearch("vase", page = 2)
+        val viewModel = showFirstPage()
+
+        repeat(5) {
+            viewModel.onEndReached()
+            runCurrent()
+        }
+        gate.release()
+        advanceUntilIdle()
+
+        assertEquals(listOf(1, 2), repository.searchedPages("vase"))
+        assertEquals(page1 + page2, viewModel.results().items)
+    }
+
+    @Test
+    fun `objects repeated across pages are listed once`() = runTest {
+        val repeated = listOf(sampleArtObjectSummary(id = "P2", title = "again"), sampleArtObjectSummary(id = "P3"))
+        val viewModel = showFirstPage(pages = listOf(page1, repeated))
+
+        viewModel.onEndReached()
+        runCurrent()
+
+        assertEquals(listOf("P1", "P2", "P3"), viewModel.results().items.map { it.id })
+        assertEquals(page1[1], viewModel.results().items[1], "the first occurrence is kept")
+    }
+
+    @Test
+    fun `an empty next page keeps the list and still offers the page after it`() = runTest {
+        val viewModel = showFirstPage(pages = listOf(page1, emptyList(), page3))
+
+        viewModel.onEndReached()
+        runCurrent()
+        assertEquals(page1, viewModel.results().items)
+        assertEquals(NextPageState.Available, viewModel.results().nextPage)
+
+        viewModel.onEndReached()
+        runCurrent()
+        assertEquals(page1 + page3, viewModel.results().items)
+    }
+
+    @Test
+    fun `the header total is the first page's and does not change while pages are appended`() = runTest {
+        val viewModel = showFirstPage(totalCount = 1234)
+        repository.setSearchResult("vase", DomainResult.Success(SearchPage(page2, totalCount = 1240, nextPage = 3)), 2)
+
+        viewModel.onEndReached()
+        runCurrent()
+
+        assertEquals(1234, viewModel.results().totalCount)
+    }
+
+    @Test
+    fun `a failed next page keeps the loaded results and ends with an error`() = runTest {
+        val viewModel = showFirstPage()
+        repository.setSearchResult("vase", DomainResult.Failure(DomainError.Network), page = 2)
+
+        viewModel.onEndReached()
+        runCurrent()
+
+        assertEquals(
+            SearchUiState.Results(
+                "vase",
+                page1,
+                totalCount = 1234,
+                nextPage = NextPageState.Error(DomainError.Network),
+            ),
+            viewModel.uiState.value,
+        )
+    }
+
+    @Test
+    fun `reaching the end again does not retry a failed page`() = runTest {
+        val viewModel = showFirstPage()
+        repository.setSearchResult("vase", DomainResult.Failure(DomainError.Server(503)), page = 2)
+        viewModel.onEndReached()
+        runCurrent()
+
+        repeat(3) { viewModel.onEndReached() }
+        advanceUntilIdle()
+
+        assertEquals(listOf(1, 2), repository.searchedPages("vase"))
+        assertEquals(NextPageState.Error(DomainError.Server(503)), viewModel.results().nextPage)
+    }
+
+    @Test
+    fun `retrying a failed next page asks for the same page and appends it`() = runTest {
+        val viewModel = showFirstPage()
+        repository.setSearchResult("vase", DomainResult.Failure(DomainError.Network), page = 2)
+        viewModel.onEndReached()
+        runCurrent()
+        repository.setSearchPages("vase", listOf(page1, page2, page3), totalCount = 1234)
+
+        viewModel.onRetryNextPage()
+        assertEquals(NextPageState.Loading, viewModel.results().nextPage)
+        runCurrent()
+
+        assertEquals(listOf(1, 2, 2), repository.searchedPages("vase"))
+        assertEquals(page1 + page2, viewModel.results().items)
+        assertEquals(NextPageState.Available, viewModel.results().nextPage)
+    }
+
+    @Test
+    fun `retrying the next page does nothing unless it failed`() = runTest {
+        val viewModel = showFirstPage()
+
+        viewModel.onRetryNextPage()
+        advanceUntilIdle()
+
+        assertEquals(listOf(1), repository.searchedPages("vase"))
+        assertEquals(NextPageState.Available, viewModel.results().nextPage)
+    }
+
+    @Test
+    fun `a new query cancels an in-flight next page and never appends it`() = runTest {
+        val gate = repository.holdSearch("vase", page = 2)
+        val viewModel = showFirstPage()
+        viewModel.onEndReached()
+        runCurrent()
+        assertTrue(gate.isWaiting)
+
+        viewModel.uiState.test {
+            assertEquals(NextPageState.Loading, assertIs<SearchUiState.Results>(awaitItem()).nextPage)
+
+            viewModel.onQueryChange("dragon")
+            assertEquals(SearchUiState.Loading, awaitItem())
+            runCurrent()
+            assertTrue(gate.wasCancelled, "cancelled before the new search's debounce elapses")
+            passDebounce()
+            assertEquals(allResults("dragon", dragons), awaitItem())
+
+            gate.release()
+            advanceUntilIdle()
+            expectNoEvents()
+        }
+        assertEquals(listOf(1, 2), repository.searchedPages("vase"))
+    }
+
+    @Test
+    fun `a next page that ignores cancellation is never appended to a newer query`() = runTest {
+        val repository = CancellationIgnoringRepository()
+        val viewModel = SearchViewModel(SearchObjectsUseCase(repository), SavedStateHandle())
+        viewModel.onQueryChange("a")
+        passDebounce()
+        repository.release("a")
+        runCurrent()
+        viewModel.onEndReached()
+        runCurrent()
+        assertEquals(listOf("a", "a#2"), repository.calls)
+
+        viewModel.onQueryChange("ab")
+        passDebounce()
+        repository.release("ab")
+        runCurrent()
+        // The page for "a" was cancelled, yet it returns normally.
+        repository.release("a#2")
+        advanceUntilIdle()
+
+        assertEquals(listOf("a#2"), repository.completedAfterCancellation)
+        assertEquals(allResults("ab", resultsAb), viewModel.uiState.value)
+    }
+
+    @Test
+    fun `returning to the same query after a change starts again from the first page`() = runTest {
+        val gate = repository.holdSearch("vase", page = 2)
+        val viewModel = showFirstPage()
+        viewModel.onEndReached()
+        runCurrent()
+
+        viewModel.onQueryChange("vases")
+        viewModel.onQueryChange("vase")
+        gate.release()
+        passDebounce()
+
+        assertTrue(gate.wasCancelled)
+        assertEquals(
+            SearchUiState.Results("vase", page1, totalCount = 1234, nextPage = NextPageState.Available),
+            viewModel.uiState.value,
+        )
+        assertEquals(listOf(1, 2, 1), repository.searchedPages("vase"))
+    }
+
+    @Test
+    fun `clearing the field cancels an in-flight next page`() = runTest {
+        val gate = repository.holdSearch("vase", page = 2)
+        val viewModel = showFirstPage()
+        viewModel.onEndReached()
+        runCurrent()
+
+        viewModel.onQueryChange("")
+        gate.release()
+        advanceUntilIdle()
+
+        assertTrue(gate.wasCancelled)
+        assertEquals(SearchUiState.Idle, viewModel.uiState.value)
+        viewModel.onEndReached()
+        viewModel.onRetryNextPage()
+        advanceUntilIdle()
+        assertEquals(listOf(1, 2), repository.searchedPages("vase"), "nothing to load while idle")
+    }
+
+    @Test
+    fun `retrying the search during a next page load starts again from the first page`() = runTest {
+        val gate = repository.holdSearch("vase", page = 2)
+        val viewModel = showFirstPage()
+        viewModel.onEndReached()
+        runCurrent()
+
+        viewModel.onRetry()
+        runCurrent()
+        gate.release()
+        advanceUntilIdle()
+
+        assertTrue(gate.wasCancelled)
+        assertEquals(page1, viewModel.results().items)
+        assertEquals(NextPageState.Available, viewModel.results().nextPage)
+        assertEquals(listOf(1, 2, 1), repository.searchedPages("vase"))
+    }
+
+    @Test
+    fun `after process death the saved query is searched again from the first page only`() = runTest {
+        repository.setSearchPages("vase", listOf(page1, page2, page3), totalCount = 1234)
+
+        val restored = createViewModel(SavedStateHandle(mapOf(QUERY_KEY to "vase")))
+        runCurrent()
+
+        assertEquals(
+            SearchUiState.Results("vase", page1, totalCount = 1234, nextPage = NextPageState.Available),
+            restored.uiState.value,
+        )
+        assertEquals(listOf(1), repository.searchedPages("vase"))
+    }
+
+    @Test
+    fun `clearing the view model cancels an in-flight next page`() = runTest {
+        repository.setSearchPages("vase", listOf(page1, page2), totalCount = 4)
+        val gate = repository.holdSearch("vase", page = 2)
+        val store = ViewModelStore()
+        val viewModel = store.create { createViewModel() }
+        viewModel.onQueryChange("vase")
+        passDebounce()
+        viewModel.onEndReached()
+        runCurrent()
+        assertTrue(gate.isWaiting)
+
+        store.clear()
+        runCurrent()
+
+        assertTrue(gate.wasCancelled)
+    }
+
     /**
-     * A repository that breaks the cancellation contract on purpose: each call waits in a
-     * NonCancellable block until released, then returns its results normally even when its
+     * A repository that breaks the cancellation contract on purpose: each call (named by its
+     * query, plus "#page" after the first page) waits in a NonCancellable block until released, then returns its results normally even when its
      * caller was cancelled in the meantime.
      */
     private inner class CancellationIgnoringRepository : CatalogRepository {
@@ -353,10 +672,18 @@ class SearchViewModelTest {
         }
 
         override suspend fun search(query: SearchQuery, page: Int): DomainResult<SearchPage> {
-            calls += query.text
-            withContext(NonCancellable) { gates.getOrPut(query.text) { CompletableDeferred() }.await() }
-            if (!currentCoroutineContext().isActive) completedAfterCancellation += query.text
-            return DomainResult.Success(singleSearchPage(if (query.text == "a") resultsA else resultsAb))
+            val call = if (page == SearchPage.FIRST_PAGE) query.text else "${query.text}#$page"
+            calls += call
+            withContext(NonCancellable) { gates.getOrPut(call) { CompletableDeferred() }.await() }
+            if (!currentCoroutineContext().isActive) completedAfterCancellation += call
+            val items = when (query.text) {
+                "a" -> if (page == SearchPage.FIRST_PAGE) resultsA else listOf(sampleArtObjectSummary(id = "O9"))
+                else -> resultsAb
+            }
+            // "a" has a second page, so a next-page request can be left in flight.
+            val nextPage = if (query.text == "a" && page == SearchPage.FIRST_PAGE) 2 else null
+            val totalCount = if (query.text == "a") 2 else items.size
+            return DomainResult.Success(SearchPage(items, totalCount, nextPage))
         }
 
         override suspend fun getObjectDetail(id: String): DomainResult<ArtObjectDetail> = error("Not used")

@@ -7,11 +7,15 @@
     <string name="catalog_search_empty_title">No results</string>
     <!-- %1$s is the search text. -->
     <string name="catalog_search_empty_body">Nothing matches “%1$s”. Try a different keyword.</string>
-    <!-- %1$s is the number of results shown, already formatted for the locale; %2$s the search text. -->
+    <!-- %1$s is the total number of matches (not only the ones loaded), already formatted for the locale; %2$s the search text. -->
     <plurals name="catalog_search_result_count">
         <item quantity="one">%1$s result for “%2$s”</item>
         <item quantity="other">%1$s results for “%2$s”</item>
     </plurals>
+    <!-- Announced, and drawn as a placeholder card, while the next page of results loads. -->
+    <string name="catalog_search_loading_more">Loading more results</string>
+    <!-- Title of the message at the end of the results when the next page failed; the body says why. -->
+    <string name="catalog_search_next_page_error_title">Couldn\'t load more results</string>
 
     <!-- Objects -->
     <string name="catalog_untitled_object">Untitled object</string>
