@@ -15,4 +15,7 @@ dependencies {
     implementation(libs.koin.compose.viewmodel)
 
     testImplementation(testFixtures(projects.core.domain))
+    testImplementation(libs.koin.test)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
 }
