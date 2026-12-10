@@ -14,14 +14,15 @@ plugins {
 
 spotless {
     val ktlintVersion = libs.versions.ktlint.get()
+    // Build outputs and hidden directories (Gradle and IDE caches, nested checkouts) are not sources.
     kotlin {
         target("**/*.kt")
-        targetExclude("**/build/**", "**/.gradle/**")
+        targetExclude("**/build/**", "**/.*/**")
         ktlint(ktlintVersion)
     }
     kotlinGradle {
         target("**/*.kts")
-        targetExclude("**/build/**", "**/.gradle/**")
+        targetExclude("**/build/**", "**/.*/**")
         ktlint(ktlintVersion)
     }
 }
