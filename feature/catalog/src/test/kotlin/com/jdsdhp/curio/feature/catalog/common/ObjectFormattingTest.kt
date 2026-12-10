@@ -55,6 +55,12 @@ class ObjectFormattingTest {
     }
 
     @Test
+    fun `a role that only repeats the row label is left out`() {
+        val makers = listOf(Maker("Lucie Rie", "maker"), Maker("Hans Coper", "Maker"))
+        assertEquals("Lucie Rie\nHans Coper", makersLines(makers))
+    }
+
+    @Test
     fun `no makers means no line`() {
         assertNull(makersLines(emptyList()))
     }
@@ -81,6 +87,11 @@ class ObjectFormattingTest {
         assertEquals("Robe", sampleArtObjectDetail(title = "Dragon robe", objectType = "Robe").headerSubtitle())
         assertNull(sampleArtObjectDetail(title = null, objectType = "Robe").headerSubtitle())
         assertNull(sampleArtObjectDetail(title = "Dragon robe", objectType = null).headerSubtitle())
+    }
+
+    @Test
+    fun `no subtitle when the object type only repeats the title`() {
+        assertNull(sampleArtObjectDetail(title = "Teapot", objectType = "teapot").headerSubtitle())
     }
 
     @Test

@@ -19,12 +19,13 @@ internal fun ArtObjectSummary.makerAndPlaceLine(): String? =
 
 /**
  * The people and organisations that made an object, one per line, each with their role in
- * parentheses when the museum records one ("Wedgwood (manufacturer)"). Null when there are none.
+ * parentheses when the museum records one ("Wedgwood (manufacturer)"). A role of "maker" only
+ * repeats the row's label and is left out. Null when there are none.
  */
 internal fun makersLines(makers: List<Maker>): String? = makers
     .filter { it.name.isNotBlank() }
     .joinToString(separator = "\n") { maker ->
-        val role = maker.role?.takeIf { it.isNotBlank() }
+        val role = maker.role?.takeIf { it.isNotBlank() && !it.equals(GENERIC_ROLE, ignoreCase = true) }
         if (role == null) maker.name else "${maker.name} ($role)"
     }.ifEmpty { null }
 
@@ -42,10 +43,11 @@ internal fun categoriesLine(categories: List<String>): String? =
 
 /**
  * The line under the title on the detail screen: the object type, unless the type already
- * stands in for a missing title.
+ * stands in for a missing title or only repeats it (a teapot titled "Teapot").
  */
-internal fun ArtObjectDetail.headerSubtitle(): String? = objectType?.takeIf {
-    !title.isNullOrBlank() && it.isNotBlank()
+internal fun ArtObjectDetail.headerSubtitle(): String? {
+    val title = title?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    return objectType?.takeIf { it.isNotBlank() && !it.trim().equals(title, ignoreCase = true) }
 }
 
 /**
@@ -56,3 +58,6 @@ internal fun isOpenableLink(url: String): Boolean {
     val uri = runCatching { URI(url) }.getOrNull() ?: return false
     return uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrEmpty()
 }
+
+/** The museum's role for a maker with no more specific one; the detail row is already labelled "Maker". */
+private const val GENERIC_ROLE = "maker"
