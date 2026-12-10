@@ -31,7 +31,7 @@ class ObjectFormattingTest {
     @Test
     fun `maker and place share one line`() {
         val summary = sampleArtObjectSummary(maker = Maker("Wedgwood", "manufacturer"), place = "Staffordshire")
-        assertEquals("Wedgwood, Staffordshire", summary.makerAndPlaceLine())
+        assertEquals("Wedgwood · Staffordshire", summary.makerAndPlaceLine())
     }
 
     @Test

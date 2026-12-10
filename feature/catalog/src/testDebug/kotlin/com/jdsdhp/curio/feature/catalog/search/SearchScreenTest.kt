@@ -99,7 +99,7 @@ class SearchScreenTest {
         val cards = hasClickAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.Text) and !hasSetTextAction()
         composeRule.onAllNodes(cards).assertCountEquals(3)
         composeRule.onNode(
-            cards and hasText("Dragon robe") and hasText("Unknown maker, China") and hasText("1875-1908"),
+            cards and hasText("Dragon robe") and hasText("Unknown maker · China") and hasText("1875-1908"),
         )
             .assertExists()
     }
@@ -115,7 +115,7 @@ class SearchScreenTest {
     fun `an object without title is named by its type and opens by id`() {
         show(SearchUiState.Results(PreviewObjects.QUERY, PreviewObjects.results))
 
-        composeRule.onNode(hasClickAction() and hasText("Teapot") and hasText("Wedgwood, Staffordshire")).performClick()
+        composeRule.onNode(hasClickAction() and hasText("Teapot") and hasText("Wedgwood · Staffordshire")).performClick()
 
         assertEquals(listOf("open:O1281443"), events)
     }
