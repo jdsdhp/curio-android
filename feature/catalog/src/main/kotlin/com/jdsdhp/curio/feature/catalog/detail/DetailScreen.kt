@@ -61,7 +61,12 @@ fun DetailRoute(
 
 /** The detail screen of one object. Stateless, so every state can be previewed and tested on its own. */
 @Composable
-fun DetailScreen(uiState: DetailUiState, onBack: () -> Unit, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+internal fun DetailScreen(
+    uiState: DetailUiState,
+    onBack: () -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Scaffold(
         modifier = modifier,
         topBar = { CurioTopAppBar(title = stringResource(R.string.catalog_detail_title), onBack = onBack) },

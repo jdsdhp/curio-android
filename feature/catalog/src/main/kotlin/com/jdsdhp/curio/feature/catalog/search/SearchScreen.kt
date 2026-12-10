@@ -70,7 +70,7 @@ fun SearchRoute(
  * can be previewed and tested on its own.
  */
 @Composable
-fun SearchScreen(
+internal fun SearchScreen(
     query: String,
     uiState: SearchUiState,
     onQueryChange: (String) -> Unit,
