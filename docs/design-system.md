@@ -20,11 +20,11 @@ museum objects stay the loudest thing on screen.
 | Tier | Where | Contents |
 | --- | --- | --- |
 | Reference | `theme/CurioPalette.kt`, `theme/Type.kt`, `theme/Tokens.kt` (all `internal`) | Raw color ramps named by hue and approximate tone (`Oxblood40`), the bundled font families, the 4 dp grid, durations |
-| System | `theme/Color.kt`, `Type.kt`, `Shape.kt`, `Tokens.kt` | Material 3 `ColorScheme` (light and dark, every role set), `Typography`, `Shapes`, plus Curio semantic tokens: `CurioExtendedColors`, `CurioSpacing`, `CurioElevation`, `CurioMotion` |
+| System | `theme/Color.kt`, `Type.kt`, `Shape.kt`, `Tokens.kt` | Material 3 `ColorScheme` (light and dark, every role set), `Typography`, `Shapes`, plus Curio semantic tokens: `CurioExtendedColors`, `CurioSpacing`, `CurioMotion` |
 | Component | `*Defaults` objects next to each component | Sizes and weights that read only system tokens |
 
 Read tokens through the accessor object: `CurioTheme.colorScheme`, `.typography`, `.shapes`,
-`.extendedColors`, `.spacing`, `.elevation`, `.motion`. Wrap every screen in
+`.extendedColors`, `.spacing`, `.motion`. Wrap every screen in
 `CurioTheme(darkTheme = isSystemInDarkTheme(), dynamicColor = false) { … }`.
 
 [`tokens.json`](tokens.json) lists the same source values in the W3C Design Tokens format

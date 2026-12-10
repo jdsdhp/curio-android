@@ -32,15 +32,6 @@ data class CurioSpacing(
 )
 
 /**
- * Elevation levels. Curio is mostly flat: surfaces are separated by tone, not by shadow.
- *
- * @property flat Cards and app bars at rest.
- * @property raised Content that scrolls under an app bar.
- */
-@Immutable
-data class CurioElevation(val flat: Dp = 0.dp, val raised: Dp = 3.dp)
-
-/**
  * Motion preferences.
  *
  * @property reduced True when the person turned animations off in the system settings
@@ -50,5 +41,4 @@ data class CurioElevation(val flat: Dp = 0.dp, val raised: Dp = 3.dp)
 data class CurioMotion(val reduced: Boolean = false)
 
 internal val LocalCurioSpacing = staticCompositionLocalOf { CurioSpacing() }
-internal val LocalCurioElevation = staticCompositionLocalOf { CurioElevation() }
 internal val LocalCurioMotion = staticCompositionLocalOf { CurioMotion() }
