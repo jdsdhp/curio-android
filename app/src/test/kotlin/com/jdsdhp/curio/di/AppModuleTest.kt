@@ -1,5 +1,6 @@
 package com.jdsdhp.curio.di
 
+import androidx.lifecycle.SavedStateHandle
 import com.jdsdhp.curio.feature.catalog.detail.DetailViewModel
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngine
@@ -20,14 +21,15 @@ import org.koin.test.verify.verify
  *
  * `HttpClient` is created by a factory function from its engine and configuration rather than
  * by constructor injection, so those two constructor types are declared as provided externally.
- * The object id of [DetailViewModel] is a parameter passed by the detail screen.
+ * [SavedStateHandle] is supplied by the ViewModel machinery, and the object id of
+ * [DetailViewModel] is a parameter passed by the detail screen.
  */
 @OptIn(KoinExperimentalAPI::class)
 class AppModuleTest {
     @Test
     fun `app module graph is complete`() {
         appModule.verify(
-            extraTypes = listOf(HttpClientEngine::class, HttpClientConfig::class),
+            extraTypes = listOf(HttpClientEngine::class, HttpClientConfig::class, SavedStateHandle::class),
             injections = injectedParameters(definition<DetailViewModel>(String::class)),
         )
     }

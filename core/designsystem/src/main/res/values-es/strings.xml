@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="designsystem_search_placeholder">Buscar en la colección</string>
+    <string name="designsystem_search_clear">Borrar búsqueda</string>
+    <string name="designsystem_navigate_back">Volver</string>
+    <string name="designsystem_image_unavailable">Imagen no disponible</string>
+    <string name="designsystem_loading_results">Cargando resultados</string>
+    <string name="designsystem_open_details">abrir detalles</string>
+</resources>

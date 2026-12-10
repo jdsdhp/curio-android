@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Default texts of design system components. Screens pass their own copy for everything else. -->
+    <string name="designsystem_search_placeholder">Search the collection</string>
+    <string name="designsystem_search_clear">Clear search</string>
+    <string name="designsystem_navigate_back">Navigate back</string>
+    <string name="designsystem_image_unavailable">Image unavailable</string>
+    <string name="designsystem_loading_results">Loading results</string>
+    <!-- Completes TalkBack's "Double-tap to …" hint on an object card. -->
+    <string name="designsystem_open_details">open details</string>
+</resources>
