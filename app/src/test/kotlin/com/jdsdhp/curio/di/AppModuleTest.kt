@@ -1,5 +1,7 @@
 package com.jdsdhp.curio.di
 
+import io.ktor.client.HttpClientConfig
+import io.ktor.client.engine.HttpClientEngine
 import kotlin.test.Test
 import kotlin.test.assertFailsWith
 import org.koin.core.annotation.KoinExperimentalAPI
@@ -12,12 +14,17 @@ import org.koin.test.verify.verify
  * the app starts. `verify()` checks it statically instead: every constructor parameter of every
  * definition in [appModule] and its included modules must have a definition of its own.
  * It replaces the deprecated `checkModules()`; Koin still flags it as experimental.
+ *
+ * `HttpClient` is created by a factory function from its engine and configuration rather than
+ * by constructor injection, so those two constructor types are declared as provided externally.
  */
 @OptIn(KoinExperimentalAPI::class)
 class AppModuleTest {
     @Test
     fun `app module graph is complete`() {
-        appModule.verify()
+        appModule.verify(
+            extraTypes = listOf(HttpClientEngine::class, HttpClientConfig::class),
+        )
     }
 
     @Test
