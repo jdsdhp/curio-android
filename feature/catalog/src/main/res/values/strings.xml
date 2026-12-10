@@ -7,10 +7,10 @@
     <string name="catalog_search_empty_title">No results</string>
     <!-- %1$s is the search text. -->
     <string name="catalog_search_empty_body">Nothing matches “%1$s”. Try a different keyword.</string>
-    <!-- %1$d is the number of results shown, %2$s the search text. -->
+    <!-- %1$s is the number of results shown, already formatted for the locale; %2$s the search text. -->
     <plurals name="catalog_search_result_count">
-        <item quantity="one">%1$d result for “%2$s”</item>
-        <item quantity="other">%1$d results for “%2$s”</item>
+        <item quantity="one">%1$s result for “%2$s”</item>
+        <item quantity="other">%1$s results for “%2$s”</item>
     </plurals>
 
     <!-- Objects -->

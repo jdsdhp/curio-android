@@ -1,5 +1,6 @@
 package com.jdsdhp.curio.feature.catalog.search
 
+import android.icu.text.NumberFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,7 +19,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -152,7 +155,7 @@ private fun ResultList(
                 text = pluralStringResource(
                     R.plurals.catalog_search_result_count,
                     results.items.size,
-                    results.items.size,
+                    formatCount(results.items.size),
                     results.query,
                 ),
                 // Announced politely each time a search completes, and a heading to jump to the list.
@@ -189,3 +192,16 @@ private fun ScrollableStatus(modifier: Modifier = Modifier, content: @Composable
 
 private const val RESULT_COUNT_KEY = "result-count"
 private const val OBJECT_CONTENT_TYPE = "object"
+
+/**
+ * Formats [count] with Android's ICU for the current locale (digits, grouping) instead of leaving
+ * `%d` to `String.format`. On a device both agree, but in Robolectric screenshot tests
+ * `String.format` uses the host JDK's locale data, so the digits in a locale such as ar-XB would
+ * depend on which JDK records or verifies the goldens; android.icu always comes from the Android
+ * runtime under test.
+ */
+@Composable
+private fun formatCount(count: Int): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return remember(locale, count) { NumberFormat.getIntegerInstance(locale).format(count.toLong()) }
+}

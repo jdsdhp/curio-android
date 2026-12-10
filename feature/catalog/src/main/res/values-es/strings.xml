@@ -5,9 +5,9 @@
     <string name="catalog_search_empty_title">Sin resultados</string>
     <string name="catalog_search_empty_body">Nada coincide con «%1$s». Prueba con otra palabra.</string>
     <plurals name="catalog_search_result_count">
-        <item quantity="one">%1$d resultado para «%2$s»</item>
-        <item quantity="many">%1$d resultados para «%2$s»</item>
-        <item quantity="other">%1$d resultados para «%2$s»</item>
+        <item quantity="one">%1$s resultado para «%2$s»</item>
+        <item quantity="many">%1$s resultados para «%2$s»</item>
+        <item quantity="other">%1$s resultados para «%2$s»</item>
     </plurals>
 
     <string name="catalog_untitled_object">Objeto sin título</string>
