@@ -16,7 +16,6 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
             configureKotlinJvm()
 
             dependencies {
-                add("testImplementation", libs.library("junit4"))
                 add("testImplementation", libs.library("kotlin-test-junit"))
             }
         }
