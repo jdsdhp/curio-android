@@ -45,3 +45,8 @@ dependencies {
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.roborazzi.junit.rule)
 }
+
+tasks.withType<Test>().configureEach {
+    // Screenshot tests start a Robolectric sandbox per case; spread them over half the cores.
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
+}
