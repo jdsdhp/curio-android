@@ -27,8 +27,9 @@ it completes in that window its results are published for a query that is no lon
    the active one before writing `uiState`.
 
 Cancellation is cooperative all the way down. The use case and `DefaultCatalogRepository.search`
-are plain suspending calls; the repository runs the request inside `withContext(Dispatchers.IO)`
-and Ktor's `HttpClient.get` aborts the HTTP call when its coroutine is cancelled.
+are plain suspending calls; the repository runs the request inside `withContext(ioDispatcher)`
+(`Dispatchers.IO` in production) and Ktor's `HttpClient.get` aborts the HTTP call when its
+coroutine is cancelled.
 
 `CancellationException` is never turned into an error. `apiCall` in `:core:data` catches it only to
 call `currentCoroutineContext().ensureActive()`, which rethrows when the caller was cancelled. A
