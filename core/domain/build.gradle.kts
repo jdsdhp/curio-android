@@ -4,13 +4,24 @@ plugins {
     `java-test-fixtures`
 }
 
+dependencies {
+    // The fake repository suspends calls on a CompletableDeferred; its public API exposes no coroutine types.
+    testFixturesImplementation(libs.kotlinx.coroutines.core)
+
+    testImplementation(libs.kotlinx.coroutines.test)
+}
+
 kover {
     reports {
+        filters {
+            excludes {
+                // Test fixtures are test code; measure production classes only.
+                packages("com.jdsdhp.curio.core.domain.testing")
+            }
+        }
         verify {
             rule("Line coverage") {
-                // Target: 80% line coverage once this layer has real code. The bound starts at
-                // 0 because the module is still empty; raise it with the first production code.
-                minBound(0)
+                minBound(80)
             }
         }
     }
