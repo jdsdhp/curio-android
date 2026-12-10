@@ -7,6 +7,7 @@ import kotlin.test.assertNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -95,6 +96,22 @@ class InMemoryTtlCacheTest {
 
         assertEquals("A", cache.get("a"))
         assertNull(cache.get("b"))
+        assertEquals("C", cache.get("c"))
+    }
+
+    @Test
+    fun `an expired entry is dropped before a valid one is evicted`() = runTest {
+        val cache = cache(maxEntries = 2)
+        cache.put("a", "A")
+        time += 2.minutes
+        cache.put("b", "B")
+        time += 54.seconds
+        cache.get("a") // most recently used now, but expires at 3 minutes
+        time += 36.seconds
+
+        cache.put("c", "C")
+
+        assertEquals("B", cache.get("b"))
         assertEquals("C", cache.get("c"))
     }
 
