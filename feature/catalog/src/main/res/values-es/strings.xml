@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_search_idle_title">Explora la colección</string>
+    <string name="catalog_search_idle_body">Busca en el Victoria and Albert Museum por palabra clave, por ejemplo tetera, seda o dragón.</string>
+    <string name="catalog_search_empty_title">Sin resultados</string>
+    <string name="catalog_search_empty_body">Nada coincide con «%1$s». Prueba con otra palabra.</string>
+    <plurals name="catalog_search_result_count">
+        <item quantity="one">%1$d resultado para «%2$s»</item>
+        <item quantity="many">%1$d resultados para «%2$s»</item>
+        <item quantity="other">%1$d resultados para «%2$s»</item>
+    </plurals>
+
+    <string name="catalog_untitled_object">Objeto sin título</string>
+
+    <string name="catalog_error_offline_title">No tienes conexión</string>
+    <string name="catalog_error_offline_body">Comprueba tu conexión y vuelve a intentarlo.</string>
+    <string name="catalog_error_service_title">El museo no responde</string>
+    <string name="catalog_error_service_body">No se pudo acceder a la colección. Vuelve a intentarlo en un momento.</string>
+    <string name="catalog_error_unexpected_title">Algo salió mal</string>
+    <string name="catalog_error_unexpected_body">La colección envió una respuesta que no se pudo leer. Vuelve a intentarlo.</string>
+    <string name="catalog_retry">Reintentar</string>
+</resources>
