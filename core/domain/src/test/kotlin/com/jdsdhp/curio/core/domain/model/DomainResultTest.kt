@@ -5,22 +5,6 @@ import kotlin.test.assertEquals
 
 class DomainResultTest {
     @Test
-    fun `map transforms the value of a success`() {
-        val result: DomainResult<Int> = DomainResult.Success(2)
-
-        assertEquals(DomainResult.Success("4"), result.map { (it * 2).toString() })
-    }
-
-    @Test
-    fun `map keeps a failure untouched without running the transform`() {
-        val result: DomainResult<Int> = DomainResult.Failure(DomainError.Network)
-
-        val mapped = result.map<Int, String> { error("transform must not run on a failure") }
-
-        assertEquals(DomainResult.Failure(DomainError.Network), mapped)
-    }
-
-    @Test
     fun `fold calls onSuccess with the value of a success`() {
         val result: DomainResult<Int> = DomainResult.Success(7)
 

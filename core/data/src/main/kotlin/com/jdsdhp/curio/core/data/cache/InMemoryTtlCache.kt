@@ -13,8 +13,8 @@ import kotlinx.coroutines.sync.withLock
  * - **Expiry** is measured with [timeSource], a monotonic clock: changing the device's wall clock
  *   can neither extend nor cut short an entry's life. An entry is expired from the instant its age
  *   reaches [ttl], and an expired entry is removed when it is read.
- * - **Size** is bounded by [maxEntries]; when full, the least recently used entry (read or
- *   written) is evicted.
+ * - **Size** is bounded by [maxEntries]; when full, expired entries are dropped first, then the
+ *   least recently used entry (read or written) is evicted.
  * - **Concurrency**: every operation holds a [Mutex] for a few map operations only. The cache
  *   never runs caller code under the lock, so a slow network call never blocks other readers.
  *
@@ -53,6 +53,10 @@ internal class InMemoryTtlCache<K : Any, V : Any>(
     suspend fun put(key: K, value: V) {
         mutex.withLock {
             entries[key] = Entry(value, timeSource.markNow() + ttl)
+            if (entries.size > maxEntries) {
+                // Expired entries go first, so a valid entry is never evicted to keep one.
+                entries.values.removeAll { it.expiresAt.hasPassedNow() }
+            }
             while (entries.size > maxEntries) {
                 entries.remove(entries.keys.first())
             }

@@ -129,7 +129,7 @@ sequenceDiagram
 | --- | --- | --- | --- |
 | Domain unit tests | `:core:domain` | JVM | `SearchQueryTest`, `SearchObjectsUseCaseTest` against `FakeCatalogRepository` |
 | Shared fakes | `:core:domain` test fixtures | JVM | `FakeCatalogRepository`, `CallGate`, sample data |
-| Cache and repository | `:core:data` | JVM (Android unit test) | `InMemoryTtlCacheTest`, `DefaultCatalogRepositoryTest` with `TestTimeSource` |
+| Cache and repository | `:core:data` | JVM (Android unit test); Robolectric for the clock | `InMemoryTtlCacheTest`, `DefaultCatalogRepositoryTest` with `TestTimeSource`; `ElapsedRealtimeTimeSourceTest` |
 | HTTP contract and error mapping | `:core:data` | JVM, Ktor `MockEngine` | `CatalogApiTest` with recorded JSON fixtures, `ApiCallTest` |
 | Mapping | `:core:data` | JVM | `CatalogMappersTest`, `DisplayTextTest`, `IiifImageTest` |
 | ViewModel | `:feature:catalog` | JVM, virtual time | `SearchViewModelTest`, `DetailViewModelTest` |
@@ -138,6 +138,7 @@ sequenceDiagram
 | End to end | `:app` | Robolectric | `SearchToDetailTest`: the real activity, navigation and Koin graph with only the repository replaced by `FakeCatalogRepository` |
 | Dependency graph | `:app`, `:core:data`, `:feature:catalog` | JVM | `AppModuleTest`, `DataModuleTest`, `CatalogFeatureModuleTest` |
 | Layer boundary | `:feature:catalog` | JVM | `CatalogModuleTest` |
+| App window and image client | `:app` | Robolectric; JVM with Ktor `MockEngine` | `MainActivityWindowTest`, `ImageHttpClientTest`, `HttpsOnlyTest` |
 
 No test needs an emulator or the network. Checks made by hand on an emulator are listed in
 [accessibility.md](accessibility.md).

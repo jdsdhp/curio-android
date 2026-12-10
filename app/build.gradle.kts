@@ -31,11 +31,9 @@ android {
 dependencies {
     implementation(projects.core.data)
     implementation(projects.core.designsystem)
-    implementation(projects.core.domain)
     implementation(projects.feature.catalog)
 
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
@@ -50,6 +48,8 @@ dependencies {
     testImplementation(testFixtures(projects.core.domain))
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.koin.test)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.ktor.client.mock)
     testImplementation(libs.robolectric)
     // Types named in AppModuleTest's Koin graph verification.
     testImplementation(libs.ktor.client.core)

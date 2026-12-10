@@ -6,6 +6,6 @@ import org.koin.dsl.module
 import org.koin.dsl.onClose
 
 /** The image loader, a singleton for the life of the process, shut down with Koin. */
-val imageModule = module {
+internal val imageModule = module {
     single<ImageLoader> { createImageLoader(androidContext()) } onClose { it?.shutdown() }
 }

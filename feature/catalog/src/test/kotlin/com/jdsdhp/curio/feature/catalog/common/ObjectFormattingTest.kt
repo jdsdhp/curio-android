@@ -31,7 +31,7 @@ class ObjectFormattingTest {
     @Test
     fun `maker and place share one line`() {
         val summary = sampleArtObjectSummary(maker = Maker("Wedgwood", "manufacturer"), place = "Staffordshire")
-        assertEquals("Wedgwood, Staffordshire", summary.makerAndPlaceLine())
+        assertEquals("Wedgwood · Staffordshire", summary.makerAndPlaceLine())
     }
 
     @Test
@@ -52,6 +52,12 @@ class ObjectFormattingTest {
     fun `makers are listed one per line with their role when known`() {
         val makers = listOf(Maker("Wedgwood", "manufacturer"), Maker("John Flaxman", null), Maker(" ", "designer"))
         assertEquals("Wedgwood (manufacturer)\nJohn Flaxman", makersLines(makers))
+    }
+
+    @Test
+    fun `a role that only repeats the row label is left out`() {
+        val makers = listOf(Maker("Lucie Rie", "maker"), Maker("Hans Coper", "Maker"))
+        assertEquals("Lucie Rie\nHans Coper", makersLines(makers))
     }
 
     @Test
@@ -81,6 +87,11 @@ class ObjectFormattingTest {
         assertEquals("Robe", sampleArtObjectDetail(title = "Dragon robe", objectType = "Robe").headerSubtitle())
         assertNull(sampleArtObjectDetail(title = null, objectType = "Robe").headerSubtitle())
         assertNull(sampleArtObjectDetail(title = "Dragon robe", objectType = null).headerSubtitle())
+    }
+
+    @Test
+    fun `no subtitle when the object type only repeats the title`() {
+        assertNull(sampleArtObjectDetail(title = "Teapot", objectType = "teapot").headerSubtitle())
     }
 
     @Test

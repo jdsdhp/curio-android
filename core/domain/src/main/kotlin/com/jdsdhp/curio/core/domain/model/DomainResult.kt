@@ -14,15 +14,6 @@ sealed interface DomainResult<out T> {
     data class Failure(val error: DomainError) : DomainResult<Nothing>
 }
 
-/**
- * Returns a success holding [transform] applied to the value, or this failure unchanged
- * (in which case [transform] is not called).
- */
-inline fun <T, R> DomainResult<T>.map(transform: (T) -> R): DomainResult<R> = when (this) {
-    is DomainResult.Success -> DomainResult.Success(transform(value))
-    is DomainResult.Failure -> this
-}
-
 /** Collapses the result into a single value: [onSuccess] for a success, [onFailure] for a failure. */
 inline fun <T, R> DomainResult<T>.fold(onSuccess: (T) -> R, onFailure: (DomainError) -> R): R = when (this) {
     is DomainResult.Success -> onSuccess(value)

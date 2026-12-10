@@ -8,6 +8,7 @@ import coil3.request.ErrorResult
 import coil3.request.ImageResult
 import coil3.serviceLoaderEnabled
 import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.UserAgent
@@ -36,10 +37,15 @@ internal fun createImageLoader(context: PlatformContext): ImageLoader = ImageLoa
  * HTTP client for images. Ktor follows redirects but never from HTTPS to HTTP, and the user agent
  * names the app generically, as the API client does.
  */
-internal fun createImageHttpClient(): HttpClient = HttpClient(CIO) {
+internal fun createImageHttpClient(): HttpClient = HttpClient(CIO) { configureImageClient() }
+
+/** Plugins of the image client, apart from its engine. */
+internal fun HttpClientConfig<*>.configureImageClient() {
     install(HttpTimeout) {
         connectTimeoutMillis = CONNECT_TIMEOUT_MILLIS
         socketTimeoutMillis = SOCKET_TIMEOUT_MILLIS
+        // Bounds the whole download too: a server that trickles bytes never trips the socket timeout.
+        requestTimeoutMillis = REQUEST_TIMEOUT_MILLIS
     }
     install(UserAgent) {
         agent = USER_AGENT
@@ -70,4 +76,7 @@ internal fun isHttpsUrl(url: String): Boolean {
 
 private const val CONNECT_TIMEOUT_MILLIS = 10_000L
 private const val SOCKET_TIMEOUT_MILLIS = 20_000L
+
+// Longer than the API's: a 1600-pixel image is far larger than a JSON response.
+private const val REQUEST_TIMEOUT_MILLIS = 30_000L
 private const val USER_AGENT = "Curio-Android"

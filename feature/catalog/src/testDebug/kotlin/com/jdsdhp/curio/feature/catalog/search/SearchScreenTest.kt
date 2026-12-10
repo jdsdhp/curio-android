@@ -93,13 +93,13 @@ class SearchScreenTest {
         show(SearchUiState.Results(PreviewObjects.QUERY, PreviewObjects.results))
 
         composeRule
-            .onNode(hasText("3 results for “dragon”"))
+            .onNode(hasText("3 results for “\u2068dragon\u2069”"))
             .assert(isHeading())
             .assert(politeLiveRegion)
         val cards = hasClickAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.Text) and !hasSetTextAction()
         composeRule.onAllNodes(cards).assertCountEquals(3)
         composeRule.onNode(
-            cards and hasText("Dragon robe") and hasText("Unknown maker, China") and hasText("1875-1908"),
+            cards and hasText("Dragon robe") and hasText("Unknown maker · China") and hasText("1875-1908"),
         )
             .assertExists()
     }
@@ -108,14 +108,25 @@ class SearchScreenTest {
     fun `a single result uses the singular`() {
         show(SearchUiState.Results(PreviewObjects.QUERY, PreviewObjects.results.take(1)))
 
-        composeRule.onNodeWithText("1 result for “dragon”").assertExists()
+        composeRule.onNodeWithText("1 result for “\u2068dragon\u2069”").assertExists()
+    }
+
+    @Test
+    fun `the query is isolated so its direction cannot reorder the sentence around it`() {
+        // An Arabic query followed by a number: without isolation the number and the closing
+        // quote would join the right-to-left run and be drawn out of order.
+        show(SearchUiState.Results("تنين 2", PreviewObjects.results.take(1)), query = "تنين 2")
+
+        composeRule.onNodeWithText("1 result for “\u2068تنين 2\u2069”").assertExists()
     }
 
     @Test
     fun `an object without title is named by its type and opens by id`() {
         show(SearchUiState.Results(PreviewObjects.QUERY, PreviewObjects.results))
 
-        composeRule.onNode(hasClickAction() and hasText("Teapot") and hasText("Wedgwood, Staffordshire")).performClick()
+        composeRule.onNode(
+            hasClickAction() and hasText("Teapot") and hasText("Wedgwood · Staffordshire"),
+        ).performClick()
 
         assertEquals(listOf("open:O1281443"), events)
     }
@@ -126,7 +137,7 @@ class SearchScreenTest {
 
         composeRule
             .onNode(isHeading() and hasText("No results"))
-            .assert(hasText("Nothing matches “zzxq”. Try a different keyword."))
+            .assert(hasText("Nothing matches “\u2068zzxq\u2069”. Try a different keyword."))
             .assert(politeLiveRegion)
     }
 

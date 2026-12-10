@@ -50,6 +50,13 @@ kover {
                     "*.BuildConfig",
                 )
                 annotatedBy("androidx.compose.ui.tooling.preview.Preview")
+                // Test fixtures and preview support exist to serve tests and previews, so running
+                // them says nothing about the app's coverage.
+                packages(
+                    "com.jdsdhp.curio.core.domain.testing",
+                    "com.jdsdhp.curio.core.designsystem.preview",
+                    "com.jdsdhp.curio.feature.catalog.preview",
+                )
             }
         }
     }

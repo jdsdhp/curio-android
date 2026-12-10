@@ -66,8 +66,13 @@ adb shell am start -n com.jdsdhp.curio/.MainActivity
 | Coverage thresholds | `./gradlew koverVerifyCoverage` |
 | Check formatting / fix formatting | `./gradlew spotlessCheck` / `./gradlew spotlessApply` |
 | Android Lint | `./gradlew lint` |
+| Minified release APK, unsigned (`app/build/outputs/apk/release/`) | `./gradlew :app:assembleRelease` |
 
-Everything CI runs, in one command:
+Release signing is intentionally not configured: sign the release APK with your own key to install
+it. The minified build was checked by hand on an emulator, including restoring the detail screen
+after process death.
+
+The quality gate in one command (CI also assembles the release build):
 
 ```bash
 ./gradlew spotlessCheck lint test verifyRoborazziDebug koverVerifyCoverage koverXmlReportCoverage :app:assembleDebug
@@ -111,10 +116,12 @@ Search results are cached in memory per query by `InMemoryTtlCache` inside
 `DefaultCatalogRepository`. A valid entry is returned without a network call; an expired one is
 fetched again and replaced.
 
-- TTL of 3 minutes, measured on a monotonic clock, so changing the device time has no effect.
-- Keyed by `SearchQuery.cacheKey`: trimmed, inner whitespace collapsed, lowercased. "Dragon Robe"
+- TTL of 3 minutes, measured on Android's elapsed-realtime clock: it keeps counting while the
+  device sleeps, and changing the device time has no effect.
+- Keyed by `SearchQuery.cacheKey`: trimmed, inner whitespace (Unicode spaces included) collapsed,
+  lowercased. "Dragon Robe"
   and " dragon  robe" share one entry.
-- At most 50 entries, least recently used evicted first.
+- At most 50 entries; when full, expired entries go first, then the least recently used one.
 - Only successes are stored. Failures and cancelled requests leave the cache untouched.
 - The mutex guards only map operations; no lock is held across the network call.
 - Object details are not cached.
@@ -156,28 +163,31 @@ test cancellation.
 
 ## Testing
 
-353 tests, all on the JVM (Robolectric for UI); none needs an emulator or the network.
+363 tests, all on the JVM (Robolectric for UI); none needs an emulator or the network.
 
 | Layer | What is tested | Tools | Tests |
 | --- | --- | --- | --- |
-| Domain | Query normalisation and cache keys, both use cases against `FakeCatalogRepository`, `DomainResult`, the fake itself | kotlin.test, coroutines-test | 27 |
-| Data | Cache expiry boundaries, LRU and concurrency; repository cache hits, refetch after expiry, failures and cancellations not cached; HTTP requests, status mapping and cancellation; mapping of recorded API responses; DI graph | kotlin.test, coroutines-test, `TestTimeSource`, Ktor `MockEngine` | 68 |
-| Presentation: logic | `SearchViewModel` (debounce, cancellation, stale results, retry, process death), `DetailViewModel` (loading, not found, retry, cancellation), formatting of titles, makers, dimensions and errors, DI graph, layer boundary | kotlin.test, coroutines-test, Turbine | 41 |
-| Presentation: screens | Search (12) and detail (10) screen semantics and accessibility checks; screenshots of 5 states of each screen in 5 configurations (50) | Robolectric, Compose UI test, Roborazzi, Accessibility Test Framework | 72 |
+| Domain | Query normalisation (Unicode spaces included) and cache keys, both use cases against `FakeCatalogRepository`, `DomainResult`, the fake itself | kotlin.test, coroutines-test | 26 |
+| Data | Cache expiry boundaries, LRU with expired entries evicted first, concurrency, and a clock that counts deep sleep; repository cache hits, refetch after expiry, failures and cancellations not cached; HTTP requests, status mapping and cancellation; mapping of recorded API responses; DI graph | kotlin.test, coroutines-test, `TestTimeSource`, Ktor `MockEngine`, Robolectric | 71 |
+| Presentation: logic | `SearchViewModel` (debounce, cancellation, stale results, retry, process death), `DetailViewModel` (loading, not found, retry, cancellation), formatting of titles, subtitles, makers, dimensions and errors, DI graph, layer boundary | kotlin.test, coroutines-test, Turbine | 43 |
+| Presentation: screens | Search (13, including bidi isolation of the query) and detail (10) screen semantics and accessibility checks; screenshots of 5 states of each screen in 5 configurations (50) | Robolectric, Compose UI test, Roborazzi, Accessibility Test Framework | 73 |
 | Design system | Component screenshots (120), accessibility (9), color contrast (5), reduced motion (2) | Robolectric, Roborazzi, Accessibility Test Framework | 136 |
-| App | End-to-end search, open a result and come back (system back and top bar), detail load cancelled on leaving, back on search leaves the app (4); Koin graph verification (2); HTTPS-only image loading (3) | Robolectric, Compose UI test, koin-test, `FakeCatalogRepository` | 9 |
+| App | End-to-end search, open a result and come back (system back and top bar), detail load cancelled on leaving, back on search leaves the app (4); Koin graph verification (2); HTTPS-only image loading (3); image client timeouts and user agent (2); window resizing for the keyboard and launch theme in light and dark (3) | Robolectric, Compose UI test, koin-test, Ktor `MockEngine`, `FakeCatalogRepository` | 14 |
 
 ## Quality gates and CI
 
 - Kotlin warnings are errors in every module.
 - Android Lint fails on warnings; `lint.xml` turns off only the dependency-version checks.
 - ktlint formatting through Spotless.
-- Kover requires at least 80% line coverage in `:core:domain` and `:core:data`.
+- Kover requires at least 80% line coverage in `:core:domain` and `:core:data`; the merged report
+  leaves out test fixtures and preview support.
 - Screenshot comparison fails when more than 1% of an image's pixels differ.
 - Koin graph verification and accessibility checks run as ordinary tests.
 
-GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the one-line command
-above on JDK 21 for every push and pull request to `main` and `develop`. When it fails, it lists
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the quality gate
+above on JDK 21 for every push and pull request to `main` and `develop`, then assembles the
+minified release build. Actions are pinned by commit, the token can only read the repository, and
+a newer push to a pull request cancels its older run. When it fails, it lists
 every screenshot that changed or has no golden, with Roborazzi's difference percentage when there
 is one, and uploads reports, test results and screenshot diffs.
 
@@ -202,6 +212,15 @@ Android 13 and later; object data from the museum is in English. Details in
   small enough that startup is not a concern yet.
 - **In-flight de-duplication.** Two identical searches at the same moment can both reach the
   network; the ViewModel cancels the previous search first, so it does not happen in normal use.
+- **Connectivity.** Nothing observes the network: after an offline error, "Try again" reloads, and
+  results already on screen stay until the query changes, even once their cache entry expires.
+- **Language of museum data.** Records come from the museum in English and are shown as they are in
+  the Spanish interface too, without a language span, so a Spanish screen reader voice reads them.
+- **Phone landscape.** The top bar and search field keep their size, so about two and a half
+  results fit on screen; a compact landscape layout was left out.
+- **Screenshot tolerance.** Goldens are recorded on macOS and verified on Linux in CI, so up to 1%
+  of an image's pixels may differ. A small change, such as one icon, can pass; the semantics tests
+  check texts, roles and actions exactly.
 
 ## Tech stack
 
@@ -215,7 +234,7 @@ Android 13 and later; object data from the museum is in English. Details in
 | Navigation | Navigation 3 | 1.2.2 |
 | Concurrency | kotlinx.coroutines | 1.11.0 |
 | Dependency injection | Koin (BOM) | 4.2.2 |
-| Networking | Ktor client (CIO engine), kotlinx.serialization | 3.6.2, 1.13.0 |
+| Networking | Ktor client (CIO engine), kotlinx.serialization (through Ktor) | 3.6.2, 1.11.0 |
 | Images | Coil 3 over Ktor | 3.7.0 |
 | Testing | kotlin.test (JUnit 4), Turbine, Robolectric, Roborazzi | 2.5.0, 1.2.1, 4.18.1, 1.81.0 |
 | Quality | Kover / Spotless / ktlint | 0.9.11 / 8.12.0 / 1.8.0 |

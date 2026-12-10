@@ -44,7 +44,6 @@ fun CurioTheme(
     CompositionLocalProvider(
         LocalCurioExtendedColors provides if (darkTheme) DarkExtendedColors else LightExtendedColors,
         LocalCurioSpacing provides CurioSpacing(),
-        LocalCurioElevation provides CurioElevation(),
         LocalCurioMotion provides motion,
     ) {
         MaterialTheme(
@@ -77,10 +76,6 @@ object CurioTheme {
     val spacing: CurioSpacing
         @Composable @ReadOnlyComposable
         get() = LocalCurioSpacing.current
-
-    val elevation: CurioElevation
-        @Composable @ReadOnlyComposable
-        get() = LocalCurioElevation.current
 
     val motion: CurioMotion
         @Composable @ReadOnlyComposable
