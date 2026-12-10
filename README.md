@@ -172,7 +172,8 @@ test cancellation.
 - Kotlin warnings are errors in every module.
 - Android Lint fails on warnings; `lint.xml` turns off only the dependency-version checks.
 - ktlint formatting through Spotless.
-- Kover requires at least 80% line coverage in `:core:domain` and `:core:data`.
+- Kover requires at least 80% line coverage in `:core:domain` and `:core:data`; the merged report
+  leaves out test fixtures and preview support.
 - Screenshot comparison fails when more than 1% of an image's pixels differ.
 - Koin graph verification and accessibility checks run as ordinary tests.
 
