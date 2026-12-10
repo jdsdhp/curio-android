@@ -28,8 +28,13 @@ dependencies {
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
-    implementation(libs.compose.material3)
     implementation(libs.koin.android)
+
+    // Images: Coil over the same HTTP stack as the API (Ktor with the CIO engine).
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.ktor3)
+    implementation(libs.ktor.client.cio)
+    implementation(libs.ktor.client.core)
 
     testImplementation(libs.koin.test)
     // Types named in AppModuleTest's Koin graph verification.
