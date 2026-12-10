@@ -22,7 +22,6 @@ dependencies {
     compileOnly(libs.android.gradle.plugin)
     compileOnly(libs.kotlin.gradle.plugin)
     compileOnly(libs.kover.gradle.plugin)
-    compileOnly(libs.ksp.gradle.plugin)
 }
 
 tasks {
@@ -50,9 +49,9 @@ gradlePlugin {
             id = libs.plugins.curio.jvm.library.get().pluginId
             implementationClass = "JvmLibraryConventionPlugin"
         }
-        register("hilt") {
-            id = libs.plugins.curio.hilt.get().pluginId
-            implementationClass = "HiltConventionPlugin"
+        register("koin") {
+            id = libs.plugins.curio.koin.get().pluginId
+            implementationClass = "KoinConventionPlugin"
         }
     }
 }

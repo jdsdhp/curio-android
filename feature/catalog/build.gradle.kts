@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.curio.android.library)
     alias(libs.plugins.curio.android.compose)
+    alias(libs.plugins.curio.koin)
 }
 
 android {
@@ -11,6 +12,7 @@ android {
 dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.domain)
+    implementation(libs.koin.compose.viewmodel)
 
     testImplementation(testFixtures(projects.core.domain))
 }

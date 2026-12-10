@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.curio.android.library)
+    alias(libs.plugins.curio.koin)
 }
 
 android {
