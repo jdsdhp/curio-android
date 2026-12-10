@@ -34,3 +34,4 @@ rootProject.name = "curio"
 include(":core:data")
 include(":core:designsystem")
 include(":core:domain")
+include(":feature:catalog")
