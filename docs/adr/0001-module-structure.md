@@ -19,7 +19,7 @@ Five Gradle modules, each mapped to one layer or role:
 | `:core:data` | Data | `:core:domain` |
 | `:feature:catalog` | Presentation (screens, ViewModels) | `:core:domain`, `:core:designsystem` |
 | `:core:designsystem` | Presentation (theme, components) | nothing project-internal |
-| `:app` | Composition root | all of the above |
+| `:app` | Composition root | `:feature:catalog`, `:core:data`, `:core:designsystem` |
 
 The dependency rule is that dependencies point inwards, towards the domain:
 

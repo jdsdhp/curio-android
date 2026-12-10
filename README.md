@@ -91,7 +91,6 @@ graph TD
     app --> catalog
     app --> data
     app --> designsystem
-    app --> domain
     catalog --> domain
     catalog --> designsystem
     data --> domain
