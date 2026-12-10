@@ -30,4 +30,6 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.compose.material3)
     implementation(libs.koin.android)
+
+    testImplementation(libs.koin.test)
 }
