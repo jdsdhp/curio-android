@@ -17,6 +17,13 @@ class SearchQueryTest {
     }
 
     @Test
+    fun `treats non-breaking and other Unicode spaces as whitespace`() {
+        assertEquals("dragon robe", SearchQuery.from("dragon\u00A0robe")?.text)
+        assertEquals("dragon robe", SearchQuery.from("dragon\u2009\u3000robe")?.text)
+        assertNull(SearchQuery.from("\u00A0\u202F"))
+    }
+
+    @Test
     fun `keeps the original casing in the text sent to the API`() {
         assertEquals("William Morris", SearchQuery.from("William Morris")?.text)
     }

@@ -20,7 +20,9 @@ value class SearchQuery private constructor(
 
     /** Factory for [SearchQuery]. */
     companion object {
-        private val WHITESPACE = Regex("\\s+")
+        // Control whitespace plus every Unicode space separator, such as a pasted non-breaking
+        // space: the same set Kotlin's `trim()` removes at the ends.
+        private val WHITESPACE = Regex("[\\s\\p{Z}]+")
 
         /** Normalises [raw] into a query, or returns `null` when it has nothing to search for (blank). */
         fun from(raw: String): SearchQuery? {
