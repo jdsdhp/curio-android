@@ -13,8 +13,10 @@ processors or Java-centric APIs where a Kotlin library does the same job.
 
 - **Dependency injection: Koin** (BOM 4.2.2). Each module that has definitions exposes one Koin
   module: `dataModule`, `catalogFeatureModule`, and `imageModule` in `:app`. `appModule` includes
-  them and is started in `CurioApplication`. ViewModels are declared with `viewModelOf` and
-  obtained with `koinViewModel()`. The `curio.koin` convention plugin adds the BOM and `koin-core`.
+  them and is started in `CurioApplication`. ViewModels are declared with `viewModelOf` (or
+  `viewModel { (objectId: String) -> ... }` for `DetailViewModel`, which takes the object id as a
+  parameter) and obtained with `koinViewModel()`. The `curio.koin` convention plugin adds the BOM
+  and `koin-core`.
 - **HTTP: Ktor client** (3.6.2) with the CIO engine and `kotlinx.serialization`. Images load
   through Coil 3's `KtorNetworkFetcherFactory`, so API calls and images use the same HTTP stack
   (each with its own client).
@@ -23,8 +25,9 @@ processors or Java-centric APIs where a Kotlin library does the same job.
   time, Turbine for flow assertions, Ktor's `MockEngine` for HTTP.
 - **Fakes, not mocks.** `:core:domain` publishes test fixtures (`java-test-fixtures`):
   `FakeCatalogRepository`, which records calls and can hold a call open with a `CallGate`, and
-  sample data builders. `:core:data` tests use `FakeCatalogRemoteDataSource` and `MockEngine`. No
-  mocking library is used.
+  sample data builders. `:core:data` tests use `FakeCatalogRemoteDataSource` and `MockEngine`. The
+  end-to-end `SearchToDetailTest` runs the real app with only the repository replaced by the same
+  fake, loaded over the Koin graph. No mocking library is used.
 
 ## Consequences
 
