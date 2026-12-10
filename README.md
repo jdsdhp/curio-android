@@ -163,16 +163,16 @@ test cancellation.
 
 ## Testing
 
-353 tests, all on the JVM (Robolectric for UI); none needs an emulator or the network.
+363 tests, all on the JVM (Robolectric for UI); none needs an emulator or the network.
 
 | Layer | What is tested | Tools | Tests |
 | --- | --- | --- | --- |
-| Domain | Query normalisation and cache keys, both use cases against `FakeCatalogRepository`, `DomainResult`, the fake itself | kotlin.test, coroutines-test | 27 |
-| Data | Cache expiry boundaries, LRU and concurrency; repository cache hits, refetch after expiry, failures and cancellations not cached; HTTP requests, status mapping and cancellation; mapping of recorded API responses; DI graph | kotlin.test, coroutines-test, `TestTimeSource`, Ktor `MockEngine` | 68 |
-| Presentation: logic | `SearchViewModel` (debounce, cancellation, stale results, retry, process death), `DetailViewModel` (loading, not found, retry, cancellation), formatting of titles, makers, dimensions and errors, DI graph, layer boundary | kotlin.test, coroutines-test, Turbine | 41 |
-| Presentation: screens | Search (12) and detail (10) screen semantics and accessibility checks; screenshots of 5 states of each screen in 5 configurations (50) | Robolectric, Compose UI test, Roborazzi, Accessibility Test Framework | 72 |
+| Domain | Query normalisation (Unicode spaces included) and cache keys, both use cases against `FakeCatalogRepository`, `DomainResult`, the fake itself | kotlin.test, coroutines-test | 26 |
+| Data | Cache expiry boundaries, LRU with expired entries evicted first, concurrency, and a clock that counts deep sleep; repository cache hits, refetch after expiry, failures and cancellations not cached; HTTP requests, status mapping and cancellation; mapping of recorded API responses; DI graph | kotlin.test, coroutines-test, `TestTimeSource`, Ktor `MockEngine`, Robolectric | 71 |
+| Presentation: logic | `SearchViewModel` (debounce, cancellation, stale results, retry, process death), `DetailViewModel` (loading, not found, retry, cancellation), formatting of titles, subtitles, makers, dimensions and errors, DI graph, layer boundary | kotlin.test, coroutines-test, Turbine | 43 |
+| Presentation: screens | Search (13, including bidi isolation of the query) and detail (10) screen semantics and accessibility checks; screenshots of 5 states of each screen in 5 configurations (50) | Robolectric, Compose UI test, Roborazzi, Accessibility Test Framework | 73 |
 | Design system | Component screenshots (120), accessibility (9), color contrast (5), reduced motion (2) | Robolectric, Roborazzi, Accessibility Test Framework | 136 |
-| App | End-to-end search, open a result and come back (system back and top bar), detail load cancelled on leaving, back on search leaves the app (4); Koin graph verification (2); HTTPS-only image loading (3) | Robolectric, Compose UI test, koin-test, `FakeCatalogRepository` | 9 |
+| App | End-to-end search, open a result and come back (system back and top bar), detail load cancelled on leaving, back on search leaves the app (4); Koin graph verification (2); HTTPS-only image loading (3); image client timeouts and user agent (2); window resizing for the keyboard and launch theme in light and dark (3) | Robolectric, Compose UI test, koin-test, Ktor `MockEngine`, `FakeCatalogRepository` | 14 |
 
 ## Quality gates and CI
 

@@ -26,7 +26,7 @@ API. Touch target sizes come from `adb shell uiautomator dump` bounds (2.625 px 
 | --- | --- | --- |
 | Font scale 2.0, search and detail | Pass | Cards grow, detail rows stack label above value, the whole detail screen scrolls to the museum link and credit line. Nothing is clipped. |
 | Dark theme | Pass | Both screens switch at once; query, results and the open detail are kept across the change. |
-| Right to left (forced) | Pass, with one note | Layout, icons and the back arrow mirror. With English strings forced to RTL, the quotes around the query in "20 results for "teapot"" are reordered by the bidi algorithm, because the query is not isolated from the surrounding text. |
+| Right to left (forced) | Pass | Layout, icons and the back arrow mirror. The query in "20 results for "teapot"" is wrapped in Unicode isolates, so it stays in one piece with its quotes; before that fix the quotes were split from it. The English sentence itself still runs right to left, an effect of forcing English strings into RTL. The `ar-XB` pseudolocale screenshots show the query in reading order. |
 | Spanish (per-app language) | Pass | `cmd locale set-app-locales` switches the interface; museum data stays in English. |
 | Rotation with results shown | Pass | Query, results and scroll position survive portrait to landscape and back. |
 | Process death in the background | Pass | After `am kill`, reopening restores the query and searches again; with the detail open, the detail and the search behind it are restored. |
