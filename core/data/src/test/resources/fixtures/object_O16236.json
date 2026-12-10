@@ -1,0 +1,126 @@
+{
+  "meta": {
+    "version": "2.1",
+    "_links": {
+      "self": {
+        "href": "https://api.vam.ac.uk/v2/object/O16236"
+      },
+      "collection_page": {
+        "href": "https://collections.vam.ac.uk/item/O16236/"
+      }
+    },
+    "images": {
+      "_primary_thumbnail": "https://framemark.vam.ac.uk/collections/2006BB2675/full/!100,100/0/default.jpg",
+      "_iiif_image": "https://framemark.vam.ac.uk/collections/2006BB2675/"
+    },
+    "see_also": {
+      "_iiif_pres": "https://iiif.vam.ac.uk/collections/O16236/manifest.json",
+      "_alt_iiif_pres": []
+    }
+  },
+  "record": {
+    "systemNumber": "O16236",
+    "accessionNumber": "7607&A-1861",
+    "objectType": "Relief",
+    "titles": [
+      {
+        "title": "St. George and the Dragon",
+        "type": "generic title"
+      }
+    ],
+    "summaryDescription": "This relief is a cast from the marble relief of Donatello’s <i>St George and the Dragon</i>, which was carved at the foot of the niche for his statue of St George on Orsanmichele, Florence in 1417. The marble relief is the first example in Donatello’s work of shallow relief carving and includes linear perspective. The stucco replica perhaps dates from the 16th century. The replica does not ...",
+    "physicalDescription": "Relief shows in the centre St. George, in left profile on a rearing horse, drives his spear into the dragon. To the right stands the princess before a portico. Five trees are visible in the distance on the right side of the relief",
+    "artistMakerPerson": [
+      {
+        "name": {
+          "text": "Donatello",
+          "id": "A1979"
+        },
+        "association": {
+          "text": "after",
+          "id": "THES283471"
+        },
+        "note": ""
+      }
+    ],
+    "artistMakerOrganisations": [],
+    "artistMakerPeople": [],
+    "materialsAndTechniques": "Stucco, painted and gilded in low relief",
+    "categories": [
+      {
+        "text": "Sculpture",
+        "id": "THES48896"
+      },
+      {
+        "text": "Religion",
+        "id": "THES48900"
+      },
+      {
+        "text": "Christianity",
+        "id": "THES48978"
+      }
+    ],
+    "images": [
+      "2006BB2675",
+      "2018KP6930"
+    ],
+    "placesOfOrigin": [
+      {
+        "place": {
+          "text": "Florence",
+          "id": "x28848"
+        },
+        "association": {
+          "text": "made",
+          "id": "x28654"
+        },
+        "note": ""
+      }
+    ],
+    "productionDates": [
+      {
+        "date": {
+          "text": "ca. 1550 - 1600",
+          "earliest": "1545-01-01",
+          "latest": "1600-12-31"
+        },
+        "association": {
+          "text": "made",
+          "id": "x28654"
+        },
+        "note": ""
+      }
+    ],
+    "creditLine": "",
+    "dimensions": [
+      {
+        "dimension": "Height",
+        "value": "36.8",
+        "unit": "cm",
+        "qualifier": "",
+        "date": {
+          "text": "",
+          "earliest": null,
+          "latest": null
+        },
+        "part": "",
+        "note": ""
+      },
+      {
+        "dimension": "Width",
+        "value": "81.3",
+        "unit": "cm",
+        "qualifier": "",
+        "date": {
+          "text": "",
+          "earliest": null,
+          "latest": null
+        },
+        "part": "",
+        "note": ""
+      }
+    ],
+    "briefDescription": "Relief, 'St George and the Dragon', stucco, painted and gilded in low relief in wooden frame, after Donatello, Italy (Florence), ca. 1550-1600 (?)",
+    "production": ""
+  }
+}

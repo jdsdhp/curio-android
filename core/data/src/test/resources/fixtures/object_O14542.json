@@ -1,0 +1,134 @@
+{
+  "meta": {
+    "version": "2.1",
+    "_links": {
+      "self": {
+        "href": "https://api.vam.ac.uk/v2/object/O14542"
+      },
+      "collection_page": {
+        "href": "https://collections.vam.ac.uk/item/O14542/"
+      }
+    },
+    "images": {
+      "_primary_thumbnail": "https://framemark.vam.ac.uk/collections/2013GT3150/full/!100,100/0/default.jpg",
+      "_iiif_image": "https://framemark.vam.ac.uk/collections/2013GT3150/"
+    },
+    "see_also": {
+      "_iiif_pres": "https://iiif.vam.ac.uk/collections/O14542/manifest.json",
+      "_alt_iiif_pres": []
+    }
+  },
+  "record": {
+    "systemNumber": "O14542",
+    "accessionNumber": "T.197-1948",
+    "objectType": "Dragon robe",
+    "titles": [],
+    "summaryDescription": "Imperial robes worn by the emperor are often known as dragon robes partly because of the prominent dragon motif\r\n\r\nThis robe, made for an emperor, appears bright yellow, but it is entirely embroidered on blue silk. \r\n\r\nCertain shades of yellow were restricted for the exclusive use of the Emperor and his immediate family. Apart from the five-clawed dragon, the Emperor's robe would also most likely ...",
+    "physicalDescription": "Twelve symbol dragon robe for a man, embroidered yellow and blue ground. Blue silk ground embroidered yellow silk of a design of endless swastikas. Scattered all-over this surface are cloud-forms and the twelve symbols. Five-clawed dragons back and front and on the shoulders. Sea, earth and rocks round lower edge, and sleeves. Fastening at the side, the skirt is slit for about 2 feet up the ...",
+    "artistMakerPerson": [
+      {
+        "name": {
+          "text": "Unknown",
+          "id": "A1848"
+        },
+        "association": {
+          "text": "",
+          "id": ""
+        },
+        "note": ""
+      }
+    ],
+    "artistMakerOrganisations": [],
+    "artistMakerPeople": [],
+    "materialsAndTechniques": "Woven silk; embroidering in silk and gold threads",
+    "categories": [
+      {
+        "text": "Clothing",
+        "id": "THES48975"
+      },
+      {
+        "text": "Royalty",
+        "id": "THES48899"
+      },
+      {
+        "text": "Embroidery",
+        "id": "THES48960"
+      },
+      {
+        "text": "Textiles",
+        "id": "THES48885"
+      }
+    ],
+    "images": [
+      "2013GT3150",
+      "2014GV9205",
+      "2006AX5174",
+      "2006BE6184",
+      "2012FE7949",
+      "2012FE7995",
+      "2012FE7997",
+      "2012FE7999",
+      "2017JT7107",
+      "2017JT7062",
+      "2017JT7211"
+    ],
+    "placesOfOrigin": [
+      {
+        "place": {
+          "text": "China",
+          "id": "x29398"
+        },
+        "association": {
+          "text": "made",
+          "id": "x28654"
+        },
+        "note": ""
+      }
+    ],
+    "productionDates": [
+      {
+        "date": {
+          "text": "1862-1874",
+          "earliest": "1862-01-01",
+          "latest": "1874-12-31"
+        },
+        "association": {
+          "text": "made",
+          "id": "x28654"
+        },
+        "note": ""
+      }
+    ],
+    "creditLine": "Purchased with Art Fund support",
+    "dimensions": [
+      {
+        "dimension": "Height",
+        "value": "142.9",
+        "unit": "cm",
+        "qualifier": "",
+        "date": {
+          "text": "",
+          "earliest": null,
+          "latest": null
+        },
+        "part": "",
+        "note": ""
+      },
+      {
+        "dimension": "Width",
+        "value": "193",
+        "unit": "cm",
+        "qualifier": "",
+        "date": {
+          "text": "",
+          "earliest": null,
+          "latest": null
+        },
+        "part": "",
+        "note": ""
+      }
+    ],
+    "briefDescription": "Dragon robe for a man, woven silk; embroidering in silk and gold threads, China, Qing dynasty, Tongzhi period (1862-74)",
+    "production": "The <i>shou</i> (longevity) character embroidered on this robe is seen in two other robes made for the Qianlong Emperor, in the Palace Museum's collection (Gugong Inv. Nos: 44885 and 42113)"
+  }
+}
