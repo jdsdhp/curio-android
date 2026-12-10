@@ -10,6 +10,6 @@ import kotlin.test.assertFailsWith
 class CatalogModuleTest {
     @Test
     fun `data layer libraries are not on the classpath`() {
-        assertFailsWith<ClassNotFoundException> { Class.forName("retrofit2.Retrofit") }
+        assertFailsWith<ClassNotFoundException> { Class.forName("io.ktor.client.HttpClient") }
     }
 }

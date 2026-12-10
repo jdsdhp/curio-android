@@ -4,11 +4,9 @@
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
-    alias(libs.plugins.hilt) apply false
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.serialization) apply false
-    alias(libs.plugins.ksp) apply false
     alias(libs.plugins.roborazzi) apply false
     alias(libs.plugins.kover)
     alias(libs.plugins.spotless)
@@ -16,14 +14,15 @@ plugins {
 
 spotless {
     val ktlintVersion = libs.versions.ktlint.get()
+    // Build outputs and hidden directories (Gradle and IDE caches, nested checkouts) are not sources.
     kotlin {
         target("**/*.kt")
-        targetExclude("**/build/**", "**/.gradle/**")
+        targetExclude("**/build/**", "**/.*/**")
         ktlint(ktlintVersion)
     }
     kotlinGradle {
         target("**/*.kts")
-        targetExclude("**/build/**", "**/.gradle/**")
+        targetExclude("**/build/**", "**/.*/**")
         ktlint(ktlintVersion)
     }
 }
@@ -45,15 +44,8 @@ kover {
     reports {
         filters {
             excludes {
-                // Generated code: Hilt components and factories, Compose singletons, Android build config.
+                // Generated code: Compose singletons and Android build config.
                 classes(
-                    "*_Factory",
-                    "*_Factory\$*",
-                    "*_HiltModules*",
-                    "*_MembersInjector",
-                    "*Hilt_*",
-                    "hilt_aggregated_deps.*",
-                    "dagger.hilt.internal.aggregatedroot.codegen.*",
                     "*.ComposableSingletons*",
                     "*.BuildConfig",
                 )

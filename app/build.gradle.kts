@@ -1,7 +1,7 @@
 plugins {
     alias(libs.plugins.curio.android.application)
     alias(libs.plugins.curio.android.compose)
-    alias(libs.plugins.curio.hilt)
+    alias(libs.plugins.curio.koin)
 }
 
 android {
@@ -11,6 +11,11 @@ android {
         applicationId = "com.jdsdhp.curio"
         versionCode = 1
         versionName = "0.1.0"
+    }
+
+    buildFeatures {
+        // BuildConfig.DEBUG sets the Koin log level.
+        buildConfig = true
     }
 }
 
@@ -24,4 +29,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.compose.material3)
+    implementation(libs.koin.android)
+
+    testImplementation(libs.koin.test)
 }
