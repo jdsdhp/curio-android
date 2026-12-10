@@ -6,8 +6,17 @@ import com.jdsdhp.curio.core.data.remote.dto.SearchResponseDto
 
 /** Trimmed real API responses saved under `src/test/resources/fixtures`. */
 internal object Fixtures {
-    /** Search for "dragon": includes an empty title, an "Unknown" maker and an empty place. */
+    /**
+     * First page of a search for "dragon", trimmed to four records: includes an empty title, an
+     * "Unknown" maker and an empty place. The paging block is untouched: 3418 matches, 171 pages.
+     */
     const val SEARCH_DRAGON = "search_dragon.json"
+
+    /** Page 171 of 171 of the same search, trimmed to two records. */
+    const val SEARCH_DRAGON_LAST_PAGE = "search_dragon_last_page.json"
+
+    /** Page 172 of the same search: past the last page, the API answers with no records and `pages` 0. */
+    const val SEARCH_DRAGON_PAST_LAST_PAGE = "search_dragon_past_last_page.json"
 
     /** A search with no match: zero records, not an error. */
     const val SEARCH_NO_RESULTS = "search_no_results.json"

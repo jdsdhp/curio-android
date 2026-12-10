@@ -117,11 +117,11 @@ class SearchViewModel(
             ensureActive()
             if (target.cacheKey != activeQuery?.cacheKey) return@launch
             mutableUiState.value = result.fold(
-                onSuccess = { items ->
-                    if (items.isEmpty()) {
+                onSuccess = { page ->
+                    if (page.items.isEmpty()) {
                         SearchUiState.Empty(target.text)
                     } else {
-                        SearchUiState.Results(target.text, items)
+                        SearchUiState.Results(target.text, page.items)
                     }
                 },
                 onFailure = { error -> SearchUiState.Error(error) },

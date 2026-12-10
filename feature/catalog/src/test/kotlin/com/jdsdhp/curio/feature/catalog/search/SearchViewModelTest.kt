@@ -7,10 +7,12 @@ import com.jdsdhp.curio.core.domain.model.ArtObjectDetail
 import com.jdsdhp.curio.core.domain.model.ArtObjectSummary
 import com.jdsdhp.curio.core.domain.model.DomainError
 import com.jdsdhp.curio.core.domain.model.DomainResult
+import com.jdsdhp.curio.core.domain.model.SearchPage
 import com.jdsdhp.curio.core.domain.model.SearchQuery
 import com.jdsdhp.curio.core.domain.repository.CatalogRepository
 import com.jdsdhp.curio.core.domain.testing.FakeCatalogRepository
 import com.jdsdhp.curio.core.domain.testing.sampleArtObjectSummary
+import com.jdsdhp.curio.core.domain.testing.singleSearchPage
 import com.jdsdhp.curio.core.domain.usecase.SearchObjectsUseCase
 import com.jdsdhp.curio.feature.catalog.search.SearchViewModel.Companion.DEBOUNCE_MILLIS
 import com.jdsdhp.curio.feature.catalog.search.SearchViewModel.Companion.QUERY_KEY
@@ -46,9 +48,9 @@ class SearchViewModelTest {
     private val dragons = listOf(sampleArtObjectSummary(id = "O3"), sampleArtObjectSummary(id = "O4"))
 
     init {
-        repository.setSearchResult("a", DomainResult.Success(resultsA))
-        repository.setSearchResult("ab", DomainResult.Success(resultsAb))
-        repository.setSearchResult("dragon", DomainResult.Success(dragons))
+        repository.setSearchResult("a", DomainResult.Success(singleSearchPage(resultsA)))
+        repository.setSearchResult("ab", DomainResult.Success(singleSearchPage(resultsAb)))
+        repository.setSearchResult("dragon", DomainResult.Success(singleSearchPage(dragons)))
     }
 
     private fun createViewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) =
@@ -241,7 +243,7 @@ class SearchViewModelTest {
         viewModel.onQueryChange("dragon")
         passDebounce()
         assertIs<SearchUiState.Error>(viewModel.uiState.value)
-        repository.setSearchResult("dragon", DomainResult.Success(dragons))
+        repository.setSearchResult("dragon", DomainResult.Success(singleSearchPage(dragons)))
         val retriedAt = currentTime
 
         viewModel.onRetry()
@@ -286,7 +288,7 @@ class SearchViewModelTest {
         val viewModel = createViewModel()
         viewModel.onQueryChange("dragon")
         passDebounce()
-        repository.setSearchResult("dragon", DomainResult.Success(dragons))
+        repository.setSearchResult("dragon", DomainResult.Success(singleSearchPage(dragons)))
 
         viewModel.onSearchAction()
         runCurrent()
@@ -350,11 +352,11 @@ class SearchViewModelTest {
             gates.getOrPut(query) { CompletableDeferred() }.complete(Unit)
         }
 
-        override suspend fun search(query: SearchQuery): DomainResult<List<ArtObjectSummary>> {
+        override suspend fun search(query: SearchQuery, page: Int): DomainResult<SearchPage> {
             calls += query.text
             withContext(NonCancellable) { gates.getOrPut(query.text) { CompletableDeferred() }.await() }
             if (!currentCoroutineContext().isActive) completedAfterCancellation += query.text
-            return DomainResult.Success(if (query.text == "a") resultsA else resultsAb)
+            return DomainResult.Success(singleSearchPage(if (query.text == "a") resultsA else resultsAb))
         }
 
         override suspend fun getObjectDetail(id: String): DomainResult<ArtObjectDetail> = error("Not used")

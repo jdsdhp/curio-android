@@ -15,6 +15,7 @@ import com.jdsdhp.curio.core.domain.repository.CatalogRepository
 import com.jdsdhp.curio.core.domain.testing.FakeCatalogRepository
 import com.jdsdhp.curio.core.domain.testing.sampleArtObjectDetail
 import com.jdsdhp.curio.core.domain.testing.sampleArtObjectSummary
+import com.jdsdhp.curio.core.domain.testing.singleSearchPage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -42,10 +43,12 @@ class SearchToDetailTest {
         setSearchResult(
             "dragon",
             DomainResult.Success(
-                listOf(
-                    // No images: nothing in this test may reach the network.
-                    sampleArtObjectSummary(id = "O1", title = "Dragon robe", thumbnailUrl = null),
-                    sampleArtObjectSummary(id = "O2", title = "Dragon dish", thumbnailUrl = null),
+                singleSearchPage(
+                    listOf(
+                        // No images: nothing in this test may reach the network.
+                        sampleArtObjectSummary(id = "O1", title = "Dragon robe", thumbnailUrl = null),
+                        sampleArtObjectSummary(id = "O2", title = "Dragon dish", thumbnailUrl = null),
+                    ),
                 ),
             ),
         )

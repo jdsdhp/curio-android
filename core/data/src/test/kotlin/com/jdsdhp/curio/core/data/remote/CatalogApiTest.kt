@@ -4,9 +4,9 @@ import com.jdsdhp.curio.core.data.cache.InMemoryTtlCache
 import com.jdsdhp.curio.core.data.repository.DefaultCatalogRepository
 import com.jdsdhp.curio.core.data.testing.Fixtures
 import com.jdsdhp.curio.core.domain.model.ArtObjectDetail
-import com.jdsdhp.curio.core.domain.model.ArtObjectSummary
 import com.jdsdhp.curio.core.domain.model.DomainError
 import com.jdsdhp.curio.core.domain.model.DomainResult
+import com.jdsdhp.curio.core.domain.model.SearchPage
 import com.jdsdhp.curio.core.domain.model.SearchQuery
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockEngineConfig
@@ -68,7 +68,7 @@ class CatalogApiTest {
     fun `search sends a well-formed https request`() = runTest {
         val repository = repositoryAnswering { json(Fixtures.read(Fixtures.SEARCH_NO_RESULTS)) }
 
-        repository.search(query("Dragon Robe"))
+        repository.search(query("Dragon Robe"), page = 1)
 
         val url = requests.single().url
         assertEquals(URLProtocol.HTTPS, url.protocol)
@@ -87,7 +87,7 @@ class CatalogApiTest {
         val repository = repositoryAnswering { json(Fixtures.read(Fixtures.SEARCH_NO_RESULTS)) }
         val raw = "tea & coffee?page=99#x/../object/O1 %20"
 
-        repository.search(query(raw))
+        repository.search(query(raw), page = 1)
 
         val url = requests.single().url
         assertEquals("/v2/objects/search", url.encodedPath)
@@ -97,20 +97,62 @@ class CatalogApiTest {
     }
 
     @Test
-    fun `real search response is parsed into summaries`() = runTest {
+    fun `the requested page reaches the request`() = runTest {
+        val repository = repositoryAnswering { json(Fixtures.read(Fixtures.SEARCH_DRAGON_LAST_PAGE)) }
+
+        repository.search(query("dragon"), page = 171)
+
+        val url = requests.single().url
+        assertEquals("171", url.parameters["page"])
+        assertEquals("20", url.parameters["page_size"])
+        assertEquals("dragon", url.parameters["q"])
+    }
+
+    @Test
+    fun `real search response is parsed into a page`() = runTest {
         val repository = repositoryAnswering { json(Fixtures.read(Fixtures.SEARCH_DRAGON)) }
 
-        val summaries = assertIs<DomainResult.Success<List<ArtObjectSummary>>>(repository.search(query("dragon"))).value
+        val page = assertIs<DomainResult.Success<SearchPage>>(repository.search(query("dragon"), page = 1)).value
 
-        assertEquals(listOf("O895659", "O14542", "O16236", "O92595"), summaries.map { it.id })
-        assertNull(summaries[1].maker)
+        assertEquals(listOf("O895659", "O14542", "O16236", "O92595"), page.items.map { it.id })
+        assertNull(page.items[1].maker)
+        assertEquals(3418, page.totalCount)
+        assertEquals(2, page.nextPage)
+    }
+
+    @Test
+    fun `the last page has no next page`() = runTest {
+        val repository = repositoryAnswering { json(Fixtures.read(Fixtures.SEARCH_DRAGON_LAST_PAGE)) }
+
+        val page = assertIs<DomainResult.Success<SearchPage>>(repository.search(query("dragon"), page = 171)).value
+
+        assertEquals(2, page.items.size)
+        assertNull(page.nextPage)
+    }
+
+    @Test
+    fun `a page past the last one is an empty page with no next page`() = runTest {
+        val repository = repositoryAnswering { json(Fixtures.read(Fixtures.SEARCH_DRAGON_PAST_LAST_PAGE)) }
+
+        assertEquals(
+            DomainResult.Success(SearchPage(items = emptyList(), totalCount = 3418, nextPage = null)),
+            repository.search(query("dragon"), page = 172),
+        )
     }
 
     @Test
     fun `search with no match is an empty success`() = runTest {
         val repository = repositoryAnswering { json(Fixtures.read(Fixtures.SEARCH_NO_RESULTS)) }
 
-        assertEquals(DomainResult.Success(emptyList()), repository.search(query("zzqqxx")))
+        assertEquals(DomainResult.Success(SearchPage.EMPTY), repository.search(query("zzqqxx"), page = 1))
+    }
+
+    @Test
+    fun `a server error on a later page keeps its status code`() = runTest {
+        // Observed on the real API when asking past its deep-paging limit (see ADR 0007).
+        val repository = repositoryAnswering { respond("Internal Server Error", HttpStatusCode.InternalServerError) }
+
+        assertEquals(DomainResult.Failure(DomainError.Server(500)), repository.search(query("a"), page = 501))
     }
 
     @Test
@@ -135,7 +177,7 @@ class CatalogApiTest {
     fun `server errors keep their status code`() = runTest {
         val repository = repositoryAnswering { json("{}", HttpStatusCode.InternalServerError) }
 
-        assertEquals(DomainResult.Failure(DomainError.Server(500)), repository.search(query("dragon")))
+        assertEquals(DomainResult.Failure(DomainError.Server(500)), repository.search(query("dragon"), page = 1))
     }
 
     @Test
@@ -144,7 +186,7 @@ class CatalogApiTest {
             respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "http://example.com/"))
         }
 
-        assertEquals(DomainResult.Failure(DomainError.Server(302)), repository.search(query("dragon")))
+        assertEquals(DomainResult.Failure(DomainError.Server(302)), repository.search(query("dragon"), page = 1))
         assertEquals(1, requests.size)
     }
 
@@ -152,16 +194,24 @@ class CatalogApiTest {
     fun `io failure is a network error`() = runTest {
         val repository = repositoryAnswering { throw IOException("connection reset") }
 
-        assertEquals(DomainResult.Failure(DomainError.Network), repository.search(query("dragon")))
+        assertEquals(DomainResult.Failure(DomainError.Network), repository.search(query("dragon"), page = 1))
     }
 
     @Test
     fun `malformed or unexpected bodies are unknown errors`() = runTest {
-        val bodies = ArrayDeque(listOf("{not json", "{}", """{"records": "nope"}"""))
+        val bodies = ArrayDeque(
+            listOf(
+                "{not json",
+                "{}",
+                """{"info": {"record_count": 1, "pages": 1}, "records": "nope"}""",
+                // Without the paging block there is no telling whether more pages exist.
+                """{"records": []}""",
+            ),
+        )
         val repository = repositoryAnswering { json(bodies.removeFirst()) }
 
-        repeat(3) { i ->
-            assertEquals(DomainResult.Failure(DomainError.Unknown), repository.search(query("q$i")), "body $i")
+        repeat(4) { i ->
+            assertEquals(DomainResult.Failure(DomainError.Unknown), repository.search(query("q$i"), 1), "body $i")
         }
     }
 
@@ -171,7 +221,7 @@ class CatalogApiTest {
             respond("<html></html>", HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/html"))
         }
 
-        assertEquals(DomainResult.Failure(DomainError.Unknown), repository.search(query("dragon")))
+        assertEquals(DomainResult.Failure(DomainError.Unknown), repository.search(query("dragon"), page = 1))
     }
 
     @Test
@@ -184,8 +234,8 @@ class CatalogApiTest {
                 requestCancelled.complete(Unit)
             }
         }
-        var result: DomainResult<List<ArtObjectSummary>>? = null
-        val job = launch { result = repository.search(query("dragon")) }
+        var result: DomainResult<SearchPage>? = null
+        val job = launch { result = repository.search(query("dragon"), page = 2) }
         runCurrent()
 
         job.cancel()

@@ -67,8 +67,12 @@ internal class InMemoryTtlCache<K : Any, V : Any>(
         /** Within the 2–5 minute window: long enough to make going back and forth free. */
         val DEFAULT_TTL = 3.minutes
 
-        /** Search results are small; this keeps memory use trivial. */
-        const val DEFAULT_MAX_ENTRIES = 50
+        /**
+         * An entry is one page of 20 search results, a few kilobytes, so memory use stays
+         * trivial. Large enough that scrolling deep into one query does not push every other
+         * recent query out (see ADR 0007).
+         */
+        const val DEFAULT_MAX_ENTRIES = 100
 
         private const val INITIAL_CAPACITY = 16
         private const val LOAD_FACTOR = 0.75f
