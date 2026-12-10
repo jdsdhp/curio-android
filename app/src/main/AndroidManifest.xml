@@ -21,9 +21,11 @@
         android:usesCleartextTraffic="false"
         tools:targetApi="33">
 
+        <!-- adjustResize: Compose's imePadding() needs it on Android 10 and earlier. -->
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
