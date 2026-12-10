@@ -23,16 +23,17 @@ Five Gradle modules, each mapped to one layer or role:
 
 The dependency rule is that dependencies point inwards, towards the domain:
 
-- `:core:domain` is a pure Kotlin/JVM module (`curio.jvm.library`), so it cannot reference Android,
-  Ktor or Compose types.
+- `:core:domain` is a pure Kotlin/JVM module (`curio.jvm.library`) with no main dependencies, so it
+  cannot reference Android types, and Ktor and Compose are not on its classpath.
 - `:feature:catalog` does not depend on `:core:data`. It sees only the `CatalogRepository`
   interface and the use cases. `CatalogModuleTest` asserts that `io.ktor.client.HttpClient` is not on
   its test classpath.
 - Inside `:core:data`, everything except `dataModule` is `internal`, so `:app` can install the
   module but cannot reach the repository implementation, the cache or the DTOs.
 - `:core:designsystem` takes strings, primitives and slots, never domain models.
-- `:app` is the only module that sees both sides. `appModule` joins `dataModule` (which binds
-  `CatalogRepository`) with `catalogFeatureModule` (use cases and ViewModels).
+- `:app` is the only module that sees both sides. `appModule` includes `dataModule` (which binds
+  `CatalogRepository`), `catalogFeatureModule` (`SearchObjectsUseCase` and `SearchViewModel`) and
+  `imageModule` (the Coil image loader).
 
 Build settings are shared through convention plugins in `build-logic`
 (`curio.android.application`, `curio.android.library`, `curio.android.compose`,
@@ -44,8 +45,8 @@ Build settings are shared through convention plugins in `build-logic`
 - Domain logic and its tests run on the plain JVM, without Robolectric.
 - Gradle compiles independent modules in parallel and caches them separately.
 - Five build files instead of one. The convention plugins keep each of them short.
-- The use cases live in `:core:domain` but are registered in Koin by `catalogFeatureModule`,
-  because the domain module has no DI dependency.
+- Use cases live in `:core:domain` but are registered in Koin by the feature module that runs them
+  (`catalogFeatureModule`), because the domain module has no DI dependency.
 
 ## Alternatives considered
 
