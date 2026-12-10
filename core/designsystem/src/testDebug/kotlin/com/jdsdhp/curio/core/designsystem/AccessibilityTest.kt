@@ -26,6 +26,7 @@ import com.github.takahirom.roborazzi.RoborazziATFAccessibilityChecker
 import com.github.takahirom.roborazzi.checkRoboAccessibility
 import com.google.android.apps.common.testing.accessibility.framework.AccessibilityCheckPreset
 import com.jdsdhp.curio.core.designsystem.component.DetailHeader
+import com.jdsdhp.curio.core.designsystem.component.SkeletonList
 import com.jdsdhp.curio.core.designsystem.preview.CurioPreviewSurface
 import com.jdsdhp.curio.core.designsystem.preview.DetailHeaderPreview
 import com.jdsdhp.curio.core.designsystem.preview.MetadataSectionPreview
@@ -108,6 +109,16 @@ class AccessibilityTest {
         composeRule.onAllNodes(hasContentDescription("Loading results")).assertCountEquals(1)
         composeRule
             .onNode(hasContentDescription("Loading results"))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
+    }
+
+    @Test
+    fun `skeleton list announces the description it is given instead of the default`() {
+        show { CurioPreviewSurface { SkeletonList(itemCount = 1, contentDescription = "Loading more results") } }
+        composeRule.onAllNodes(hasContentDescription("Loading results")).assertCountEquals(0)
+        composeRule
+            .onNode(hasContentDescription("Loading more results"))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
             .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
     }
