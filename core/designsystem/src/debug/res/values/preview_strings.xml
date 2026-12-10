@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Sample content for previews and screenshot tests only. These strings live in the debug source
+    set, so they never ship, and they are resources so that pseudolocale previews transform them.
+-->
+<resources>
+    <string name="preview_app_name" translatable="false">Curio</string>
+    <string name="preview_query">dragon</string>
+    <string name="preview_dragon_robe_title">Dragon robe</string>
+    <string name="preview_dragon_robe_maker">Unknown maker, China</string>
+    <string name="preview_dragon_robe_date" translatable="false">1875–1908</string>
+    <string name="preview_dragon_robe_subtitle">Unknown maker · China · 1875–1908</string>
+    <string name="preview_dragon_robe_image">Photograph of the dragon robe laid flat</string>
+    <string name="preview_teapot_title">Teapot</string>
+    <string name="preview_teapot_maker" translatable="false">Wedgwood, Staffordshire</string>
+    <string name="preview_teapot_date">about 1775</string>
+    <string name="preview_tea_bowl_title">Tea bowl with hare\'s-fur glaze and a silver rim</string>
+    <string name="preview_section_details">Details</string>
+    <string name="preview_label_object_type">Object type</string>
+    <string name="preview_value_object_type">Robe</string>
+    <string name="preview_label_materials">Materials</string>
+    <string name="preview_value_materials">Silk, gold thread</string>
+    <string name="preview_label_dimensions">Dimensions</string>
+    <string name="preview_value_dimensions" translatable="false">142 × 190 cm</string>
+    <string name="preview_label_place">Place of origin</string>
+    <string name="preview_label_accession">Accession number</string>
+    <string name="preview_value_accession" translatable="false">T.199-1948</string>
+    <string name="preview_initial_title">Explore the collection</string>
+    <string name="preview_initial_body">Search by keyword, for example teapot, silk or dragon.</string>
+    <string name="preview_empty_title">No results</string>
+    <string name="preview_empty_body">Nothing matches your search. Try a different keyword.</string>
+    <string name="preview_error_title">Something went wrong</string>
+    <string name="preview_error_body">The collection could not be reached. Try again in a moment.</string>
+    <string name="preview_offline_title">You\'re offline</string>
+    <string name="preview_offline_body">Check your connection and try again.</string>
+    <string name="preview_retry">Try again</string>
+</resources>
