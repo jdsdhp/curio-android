@@ -6,8 +6,8 @@ import org.koin.dsl.module
 
 /**
  * Root of the dependency graph: every module the app needs, started by [com.jdsdhp.curio.CurioApplication].
- * The app module is the composition root, so it also provides the domain use cases, which are
- * plain classes with no dependency on Koin.
+ * The app module is the composition root: it joins the data layer, which provides the
+ * repository, with the catalog feature, which provides the use cases it runs and its ViewModels.
  */
 val appModule = module {
     includes(dataModule, catalogFeatureModule)
