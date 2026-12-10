@@ -32,12 +32,13 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Format, lint, test, coverage and assemble
+      - name: Format, lint, test, screenshots, coverage and assemble
         run: >-
           ./gradlew
           spotlessCheck
           lint
           test
+          verifyRoborazziDebug
           koverVerifyCoverage
           koverXmlReportCoverage
           :app:assembleDebug
@@ -50,4 +51,5 @@ jobs:
           path: |
             **/build/reports/
             **/build/test-results/
+            **/build/outputs/roborazzi/
           retention-days: 7
