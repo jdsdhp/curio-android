@@ -66,8 +66,13 @@ adb shell am start -n com.jdsdhp.curio/.MainActivity
 | Coverage thresholds | `./gradlew koverVerifyCoverage` |
 | Check formatting / fix formatting | `./gradlew spotlessCheck` / `./gradlew spotlessApply` |
 | Android Lint | `./gradlew lint` |
+| Minified release APK, unsigned (`app/build/outputs/apk/release/`) | `./gradlew :app:assembleRelease` |
 
-Everything CI runs, in one command:
+Release signing is intentionally not configured: sign the release APK with your own key to install
+it. The minified build was checked by hand on an emulator, including restoring the detail screen
+after process death.
+
+The quality gate in one command (CI also assembles the release build):
 
 ```bash
 ./gradlew spotlessCheck lint test verifyRoborazziDebug koverVerifyCoverage koverXmlReportCoverage :app:assembleDebug
@@ -177,8 +182,10 @@ test cancellation.
 - Screenshot comparison fails when more than 1% of an image's pixels differ.
 - Koin graph verification and accessibility checks run as ordinary tests.
 
-GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the one-line command
-above on JDK 21 for every push and pull request to `main` and `develop`. When it fails, it lists
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the quality gate
+above on JDK 21 for every push and pull request to `main` and `develop`, then assembles the
+minified release build. Actions are pinned by commit, the token can only read the repository, and
+a newer push to a pull request cancels its older run. When it fails, it lists
 every screenshot that changed or has no golden, with Roborazzi's difference percentage when there
 is one, and uploads reports, test results and screenshot diffs.
 
