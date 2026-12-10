@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+# A new push to a pull request supersedes its running check; runs for pushes to main and develop
+# always finish, so every commit on those branches gets a result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    # Actions are pinned to the commit their major tag pointed at, so a moved tag cannot change
+    # what runs here; the comment names the tag.
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # Modules still target Java 17 bytecode; the build runs on JDK 21 because Robolectric
+      # needs Java 21 to simulate API 36 in the UI and screenshot tests.
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+
+      - name: Format, lint, test, screenshots, coverage and assemble
+        run: >-
+          ./gradlew
+          spotlessCheck
+          lint
+          test
+          verifyRoborazziDebug
+          koverVerifyCoverage
+          koverXmlReportCoverage
+          :app:assembleDebug
+
+      # The release build runs R8 and resource shrinking, which can fail where the debug build
+      # passes (for example on a missing class). It is unsigned: no release signing is configured.
+      - name: Assemble the minified release build
+        run: ./gradlew :app:assembleRelease
+
+      # Lists every screenshot that did not match its golden, with Roborazzi's own diff figure,
+      # so a failing run shows how large the difference is without downloading the artifacts.
+      - name: Print screenshot differences
+        if: failure()
+        run: |
+          results=$(find . -path '*/build/test-results/roborazzi/*/results/*.json' -print0 \
+            | xargs -0 -r jq -r 'select(.type != "unchanged" and .type != "recorded")
+                | [.type, (.diff_percentage // "n/a" | tostring), .golden_file_path] | @tsv' \
+            | sed "s|$GITHUB_WORKSPACE/||" | sort -k3)
+          if [ -z "$results" ]; then
+            echo "No screenshot differences recorded by Roborazzi."
+          else
+            printf 'type\tdiff_percentage\tgolden\n%s\n' "$results" \
+              | awk -F'\t' '{ printf "%-10s %-16s %s\n", $1, $2, $3 }'
+          fi
+
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: reports
+          path: |
+            **/build/reports/
+            **/build/test-results/
+            **/build/outputs/roborazzi/
+          retention-days: 7

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Search screen -->
+    <string name="catalog_search_title" translatable="false">Curio</string>
+    <string name="catalog_search_idle_title">Explore the collection</string>
+    <string name="catalog_search_idle_body">Search the Victoria and Albert Museum by keyword, for example teapot, silk or dragon.</string>
+    <string name="catalog_search_empty_title">No results</string>
+    <!-- %1$s is the search text. -->
+    <string name="catalog_search_empty_body">Nothing matches “%1$s”. Try a different keyword.</string>
+    <!-- %1$s is the number of results shown, already formatted for the locale; %2$s the search text. -->
+    <plurals name="catalog_search_result_count">
+        <item quantity="one">%1$s result for “%2$s”</item>
+        <item quantity="other">%1$s results for “%2$s”</item>
+    </plurals>
+
+    <!-- Objects -->
+    <string name="catalog_untitled_object">Untitled object</string>
+
+    <!-- Errors -->
+    <string name="catalog_error_offline_title">You\'re offline</string>
+    <string name="catalog_error_offline_body">Check your connection and try again.</string>
+    <string name="catalog_error_service_title">The museum isn\'t responding</string>
+    <string name="catalog_error_service_body">The collection could not be reached. Try again in a moment.</string>
+    <string name="catalog_error_unexpected_title">Something went wrong</string>
+    <string name="catalog_error_unexpected_body">The collection sent an answer that could not be read. Try again.</string>
+    <string name="catalog_retry">Try again</string>
+
+    <!-- Detail screen -->
+    <string name="catalog_detail_title">Object details</string>
+    <string name="catalog_detail_loading">Loading object</string>
+    <string name="catalog_detail_section_details">Details</string>
+    <string name="catalog_detail_section_description">Description</string>
+    <plurals name="catalog_detail_label_makers">
+        <item quantity="one">Maker</item>
+        <item quantity="other">Makers</item>
+    </plurals>
+    <string name="catalog_detail_label_date">Date</string>
+    <string name="catalog_detail_label_place">Place of origin</string>
+    <string name="catalog_detail_label_materials">Materials and techniques</string>
+    <string name="catalog_detail_label_dimensions">Dimensions</string>
+    <string name="catalog_detail_label_categories">Categories</string>
+    <string name="catalog_detail_label_credit">Credit line</string>
+    <string name="catalog_detail_label_number">Museum record</string>
+    <string name="catalog_detail_open_website">View on the museum\'s website</string>
+    <!-- The museum's terms ask apps that use its collection data to credit it. -->
+    <string name="catalog_detail_attribution">Information and images courtesy of the Victoria and Albert Museum, London.</string>
+    <string name="catalog_detail_not_found_title">Object not found</string>
+    <string name="catalog_detail_not_found_body">This object is no longer in the online collection.</string>
+    <string name="catalog_detail_back_to_search">Back to search</string>
+</resources>

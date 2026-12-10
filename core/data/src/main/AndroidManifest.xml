@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The catalog is fetched from the museum's public HTTPS API. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+</manifest>

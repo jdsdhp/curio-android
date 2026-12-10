@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preview_query">dragón</string>
+    <string name="preview_dragon_robe_title">Túnica con dragones</string>
+    <string name="preview_dragon_robe_maker">Autor desconocido, China</string>
+    <string name="preview_dragon_robe_subtitle">Autor desconocido · China · 1875–1908</string>
+    <string name="preview_dragon_robe_image">Fotografía de la túnica con dragones extendida</string>
+    <string name="preview_teapot_date">hacia 1775</string>
+    <string name="preview_tea_bowl_title">Cuenco de té con vidriado de piel de liebre y borde de plata</string>
+    <string name="preview_section_details">Detalles</string>
+    <string name="preview_label_object_type">Tipo de objeto</string>
+    <string name="preview_value_object_type">Túnica</string>
+    <string name="preview_label_materials">Materiales</string>
+    <string name="preview_value_materials">Seda, hilo de oro</string>
+    <string name="preview_label_dimensions">Dimensiones</string>
+    <string name="preview_label_place">Lugar de origen</string>
+    <string name="preview_label_accession">Número de registro</string>
+    <string name="preview_initial_title">Explora la colección</string>
+    <string name="preview_initial_body">Busca por palabra clave, por ejemplo tetera, seda o dragón.</string>
+    <string name="preview_empty_title">Sin resultados</string>
+    <string name="preview_empty_body">Nada coincide con tu búsqueda. Prueba con otra palabra.</string>
+    <string name="preview_error_title">Algo salió mal</string>
+    <string name="preview_error_body">No se pudo acceder a la colección. Inténtalo de nuevo en un momento.</string>
+    <string name="preview_offline_title">Sin conexión</string>
+    <string name="preview_offline_body">Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="preview_retry">Reintentar</string>
+</resources>
