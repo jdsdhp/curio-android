@@ -18,12 +18,13 @@ The module structure and the reasons behind it are in [ADR 0001](adr/0001-module
 4. **Repository.** `DefaultCatalogRepository.search` reads `InMemoryTtlCache` with
    `query.cacheKey`. A valid entry is returned at once, with no network call. See
    [ADR 0003](adr/0003-in-memory-ttl-cache.md).
-5. **Network.** On a miss, `apiCall { withContext(Dispatchers.IO) { ... } }` calls
+5. **Network.** On a miss, `apiCall { withContext(ioDispatcher) { ... } }` (`Dispatchers.IO` in
+   production, injected by `dataModule`) calls
    `KtorCatalogRemoteDataSource.search(query.text)`, which sends
    `GET https://api.vam.ac.uk/v2/objects/search?q=…&page_size=20&page=1&images_exist=1` and parses
    the body into `SearchResponseDto`.
 6. **Mapper.** `SearchResponseDto.toSummaries()` turns records into `ArtObjectSummary` values:
-   blank and "Unknown" values become `null`, records without an id or with a repeated id are
+   blank values and "Unknown" makers become `null`, records without an id or with a repeated id are
    dropped, and the IIIF base URL becomes a 400 px thumbnail URL.
 7. **Result.** `apiCall` returns `DomainResult.Success`, or a `DomainResult.Failure` with a
    `DomainError` ([ADR 0004](adr/0004-domain-result-and-errors.md)). Only a success is put in the
