@@ -31,8 +31,8 @@ Reasons:
 ## Consequences
 
 - The mappers in `:core:data` normalise the data so the domain never carries empty strings or
-  placeholders: blank and "Unknown" become `null`, and HTML is reduced to plain text
-  (`toDisplayText`). The UI falls back from a missing title to the object type, then to
+  placeholders: blank values become `null`, and so does a maker recorded as "Unknown"; HTML is
+  reduced to plain text (`toDisplayText`). The UI falls back from a missing title to the object type, then to
   "Untitled object".
 - Object ids are validated (`SystemNumber`: `O` followed by 1 to 12 digits) before they are sent.
 - Only the first page of 20 results is shown; the API supports paging, which the app does not use.
