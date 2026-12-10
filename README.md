@@ -215,7 +215,7 @@ Android 13 and later; object data from the museum is in English. Details in
 | Navigation | Navigation 3 | 1.2.2 |
 | Concurrency | kotlinx.coroutines | 1.11.0 |
 | Dependency injection | Koin (BOM) | 4.2.2 |
-| Networking | Ktor client (CIO engine), kotlinx.serialization | 3.6.2, 1.13.0 |
+| Networking | Ktor client (CIO engine), kotlinx.serialization (through Ktor) | 3.6.2, 1.11.0 |
 | Images | Coil 3 over Ktor | 3.7.0 |
 | Testing | kotlin.test (JUnit 4), Turbine, Robolectric, Roborazzi | 2.5.0, 1.2.1, 4.18.1, 1.81.0 |
 | Quality | Kover / Spotless / ktlint | 0.9.11 / 8.12.0 / 1.8.0 |
