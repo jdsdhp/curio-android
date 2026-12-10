@@ -15,7 +15,7 @@ import com.jdsdhp.curio.core.designsystem.theme.CurioTheme
 
 /**
  * The top of an object's detail screen: the hero image, then the title as the screen's heading
- * and an optional subtitle such as "Unknown maker · China · 1875–1908".
+ * and an optional subtitle, such as the object type ("Robe").
  *
  * The image is letterboxed rather than cropped, so the whole object stays visible.
  *

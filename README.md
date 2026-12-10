@@ -116,10 +116,12 @@ Search results are cached in memory per query by `InMemoryTtlCache` inside
 `DefaultCatalogRepository`. A valid entry is returned without a network call; an expired one is
 fetched again and replaced.
 
-- TTL of 3 minutes, measured on a monotonic clock, so changing the device time has no effect.
-- Keyed by `SearchQuery.cacheKey`: trimmed, inner whitespace collapsed, lowercased. "Dragon Robe"
+- TTL of 3 minutes, measured on Android's elapsed-realtime clock: it keeps counting while the
+  device sleeps, and changing the device time has no effect.
+- Keyed by `SearchQuery.cacheKey`: trimmed, inner whitespace (Unicode spaces included) collapsed,
+  lowercased. "Dragon Robe"
   and " dragon  robe" share one entry.
-- At most 50 entries, least recently used evicted first.
+- At most 50 entries; when full, expired entries go first, then the least recently used one.
 - Only successes are stored. Failures and cancelled requests leave the cache untouched.
 - The mutex guards only map operations; no lock is held across the network call.
 - Object details are not cached.
@@ -210,6 +212,15 @@ Android 13 and later; object data from the museum is in English. Details in
   small enough that startup is not a concern yet.
 - **In-flight de-duplication.** Two identical searches at the same moment can both reach the
   network; the ViewModel cancels the previous search first, so it does not happen in normal use.
+- **Connectivity.** Nothing observes the network: after an offline error, "Try again" reloads, and
+  results already on screen stay until the query changes, even once their cache entry expires.
+- **Language of museum data.** Records come from the museum in English and are shown as they are in
+  the Spanish interface too, without a language span, so a Spanish screen reader voice reads them.
+- **Phone landscape.** The top bar and search field keep their size, so about two and a half
+  results fit on screen; a compact landscape layout was left out.
+- **Screenshot tolerance.** Goldens are recorded on macOS and verified on Linux in CI, so up to 1%
+  of an image's pixels may differ. A small change, such as one icon, can pass; the semantics tests
+  check texts, roles and actions exactly.
 
 ## Tech stack
 

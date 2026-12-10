@@ -55,8 +55,9 @@ internal fun ArtObjectDetail.headerSubtitle(): String? {
 }
 
 /**
- * Whether [url] may be handed to the system to open: only absolute `https` links with a host, so
- * a malformed or unexpected value from the API can never open another app or a cleartext page.
+ * Whether [url] may be handed to the system to open: only absolute `https` links with a host. The
+ * data layer builds the museum link from a fixed host today; this check keeps any repository's
+ * value from opening another app or a cleartext page.
  */
 internal fun isOpenableLink(url: String): Boolean {
     val uri = runCatching { URI(url) }.getOrNull() ?: return false
