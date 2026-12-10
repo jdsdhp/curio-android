@@ -2,27 +2,30 @@ package com.jdsdhp.curio.core.data.repository
 
 import com.jdsdhp.curio.core.data.cache.InMemoryTtlCache
 import com.jdsdhp.curio.core.data.mapper.toDetail
-import com.jdsdhp.curio.core.data.mapper.toSummaries
+import com.jdsdhp.curio.core.data.mapper.toSearchPage
 import com.jdsdhp.curio.core.data.remote.CatalogRemoteDataSource
 import com.jdsdhp.curio.core.data.remote.SystemNumber
 import com.jdsdhp.curio.core.data.remote.apiCall
 import com.jdsdhp.curio.core.domain.model.ArtObjectDetail
-import com.jdsdhp.curio.core.domain.model.ArtObjectSummary
 import com.jdsdhp.curio.core.domain.model.DomainError
 import com.jdsdhp.curio.core.domain.model.DomainResult
+import com.jdsdhp.curio.core.domain.model.SearchPage
 import com.jdsdhp.curio.core.domain.model.SearchQuery
 import com.jdsdhp.curio.core.domain.repository.CatalogRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
 /**
- * [CatalogRepository] backed by the collections API, with search results cached in memory.
+ * [CatalogRepository] backed by the collections API, with search pages cached in memory.
  *
- * - **search**: a valid cache entry for [SearchQuery.cacheKey] is returned without any network
- *   call. On a miss (or an expired entry) the API is called and only a success is stored;
- *   failures and cancelled calls leave the cache untouched, so the next call tries again.
- *   Two identical searches running at the same moment may both reach the network; the UI
- *   cancels the previous search before starting a new one, so this is not worth extra machinery.
+ * - **search**: every page is cached on its own, keyed by [SearchQuery.cacheKey] and page number
+ *   ([SearchPageKey]). A valid entry is returned without any network call. On a miss (or an
+ *   expired entry) the API is called and only a success is stored; failures and cancelled calls
+ *   leave the cache untouched, so the next call tries again. Pages of one query expire
+ *   independently: a refetched first page does not invalidate later pages that are still valid
+ *   (see ADR 0007). Two identical requests running at the same moment may both reach the
+ *   network; the UI runs at most one search request at a time, so this is not worth extra
+ *   machinery.
  * - **getObjectDetail** is not cached: the requirement targets search queries, and a detail is
  *   opened once per tap, so a second cache would add state without a visible benefit.
  *
@@ -30,16 +33,17 @@ import kotlinx.coroutines.withContext
  */
 internal class DefaultCatalogRepository(
     private val remote: CatalogRemoteDataSource,
-    private val searchCache: InMemoryTtlCache<String, List<ArtObjectSummary>>,
+    private val searchCache: InMemoryTtlCache<SearchPageKey, SearchPage>,
     private val ioDispatcher: CoroutineDispatcher,
 ) : CatalogRepository {
-    override suspend fun search(query: SearchQuery): DomainResult<List<ArtObjectSummary>> {
-        searchCache.get(query.cacheKey)?.let { cached -> return DomainResult.Success(cached) }
+    override suspend fun search(query: SearchQuery, page: Int): DomainResult<SearchPage> {
+        val key = SearchPageKey(query.cacheKey, page)
+        searchCache.get(key)?.let { cached -> return DomainResult.Success(cached) }
 
         val result = apiCall {
-            withContext(ioDispatcher) { remote.search(query.text).toSummaries() }
+            withContext(ioDispatcher) { remote.search(query.text, page).toSearchPage(page) }
         }
-        if (result is DomainResult.Success) searchCache.put(query.cacheKey, result.value)
+        if (result is DomainResult.Success) searchCache.put(key, result.value)
         return result
     }
 
@@ -52,3 +56,6 @@ internal class DefaultCatalogRepository(
         }
     }
 }
+
+/** Cache key of one page of search results: the query's [SearchQuery.cacheKey] and the page number. */
+internal data class SearchPageKey(val query: String, val page: Int)

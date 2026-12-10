@@ -9,6 +9,8 @@
         <item quantity="many">%1$s resultados para «%2$s»</item>
         <item quantity="other">%1$s resultados para «%2$s»</item>
     </plurals>
+    <string name="catalog_search_loading_more">Cargando más resultados</string>
+    <string name="catalog_search_next_page_error_title">No se pudieron cargar más resultados</string>
 
     <string name="catalog_untitled_object">Objeto sin título</string>
 

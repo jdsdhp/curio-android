@@ -79,7 +79,7 @@ Shapes: 2, 4, 8, 12 and 16 dp radii (extra small to extra large). Spacing: `xs` 
 | `CurioSearchField` | idle, focused, typing (clear button), disabled | IME action Search; decorative search glyph; labelled 48 dp clear button |
 | `ObjectCard` | default, pressed, focused (2 dp primary border), image loading, image error, no image | One merged clickable node that reads title, maker and date; click label "open details"; decorative thumbnail |
 | `RemoteImage` | loading, loaded, failed, missing | Decorative when `contentDescription` is null; when described, a failed or missing image adds the state "Image unavailable" |
-| `SkeletonList`, `SkeletonCard` | shimmering, static (animations removed) | Cards hidden; the list is one polite, indeterminate progress node, "Loading results" |
+| `SkeletonList`, `SkeletonCard` | shimmering, static (animations removed) | Cards hidden; the list is one polite, indeterminate progress node, "Loading results" by default; a screen can pass its own description (the search screen uses one card, "Loading more results", while the next page loads) |
 | `StatusMessage` | initial, empty, error with retry, offline with retry | Icon, title and body are one polite live region with a heading; the state is carried by icon and words, never color alone |
 | `DetailHeader` | with image (letterboxed), without image | Title is a heading |
 | `MetadataSection`, `MetadataRow` | label and value side by side; stacked at font scale 1.5 and above; row hidden when the value is missing | Section title is a heading; each row is one node |

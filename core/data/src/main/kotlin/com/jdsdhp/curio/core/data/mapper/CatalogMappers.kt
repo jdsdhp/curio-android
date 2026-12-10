@@ -8,9 +8,21 @@ import com.jdsdhp.curio.core.domain.model.ArtObjectDetail
 import com.jdsdhp.curio.core.domain.model.ArtObjectSummary
 import com.jdsdhp.curio.core.domain.model.Dimension
 import com.jdsdhp.curio.core.domain.model.Maker
+import com.jdsdhp.curio.core.domain.model.SearchPage
 import io.ktor.http.URLBuilder
 import io.ktor.http.URLProtocol
 import io.ktor.http.appendPathSegments
+
+/**
+ * Maps the response to page number [page], the page that was requested (the API echoes it, but
+ * the request is the trusted value). There is a next page while [page] is before the last page
+ * the API reports it can serve.
+ */
+internal fun SearchResponseDto.toSearchPage(page: Int): SearchPage = SearchPage(
+    items = toSummaries(),
+    totalCount = info.recordCount.coerceAtLeast(0),
+    nextPage = if (page < info.pages) page + 1 else null,
+)
 
 /**
  * Search hits in the API's order. Records without a system number cannot be opened and are

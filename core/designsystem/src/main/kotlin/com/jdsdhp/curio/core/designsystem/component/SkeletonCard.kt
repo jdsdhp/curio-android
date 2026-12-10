@@ -39,15 +39,19 @@ import com.jdsdhp.curio.core.designsystem.theme.CurioTheme
 
 /**
  * A list of [SkeletonCard]s shown while results load. Screen readers hear a single polite
- * "Loading results" announcement instead of a series of empty cards.
+ * [contentDescription] announcement ("Loading results" by default) instead of a series of empty
+ * cards.
  */
 @Composable
-fun SkeletonList(modifier: Modifier = Modifier, itemCount: Int = SkeletonDefaults.ITEM_COUNT) {
-    val description = stringResource(R.string.designsystem_loading_results)
+fun SkeletonList(
+    modifier: Modifier = Modifier,
+    itemCount: Int = SkeletonDefaults.ITEM_COUNT,
+    contentDescription: String = stringResource(R.string.designsystem_loading_results),
+) {
     Column(
         modifier =
             modifier.semantics {
-                contentDescription = description
+                this.contentDescription = contentDescription
                 liveRegion = LiveRegionMode.Polite
                 progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
             },

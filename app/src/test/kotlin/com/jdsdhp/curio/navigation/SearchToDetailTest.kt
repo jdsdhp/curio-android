@@ -1,6 +1,8 @@
 package com.jdsdhp.curio.navigation
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
@@ -8,6 +10,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import com.jdsdhp.curio.MainActivity
 import com.jdsdhp.curio.core.domain.model.DomainResult
@@ -15,6 +18,7 @@ import com.jdsdhp.curio.core.domain.repository.CatalogRepository
 import com.jdsdhp.curio.core.domain.testing.FakeCatalogRepository
 import com.jdsdhp.curio.core.domain.testing.sampleArtObjectDetail
 import com.jdsdhp.curio.core.domain.testing.sampleArtObjectSummary
+import com.jdsdhp.curio.core.domain.testing.singleSearchPage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -31,7 +35,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The whole app, from the activity down to the use cases, with only the repository replaced by a
- * fake: search, open a result, come back. The real Koin graph is started by the application; the
+ * fake: search, scroll to load more, open a result, come back. The real Koin graph is started by the application; the
  * fake repository overrides the data layer's definition before the activity starts.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -42,12 +46,24 @@ class SearchToDetailTest {
         setSearchResult(
             "dragon",
             DomainResult.Success(
-                listOf(
-                    // No images: nothing in this test may reach the network.
-                    sampleArtObjectSummary(id = "O1", title = "Dragon robe", thumbnailUrl = null),
-                    sampleArtObjectSummary(id = "O2", title = "Dragon dish", thumbnailUrl = null),
+                singleSearchPage(
+                    listOf(
+                        // No images: nothing in this test may reach the network.
+                        sampleArtObjectSummary(id = "O1", title = "Dragon robe", thumbnailUrl = null),
+                        sampleArtObjectSummary(id = "O2", title = "Dragon dish", thumbnailUrl = null),
+                    ),
                 ),
             ),
+        )
+        // Two pages of vases, more than fit on the screen.
+        setSearchPages(
+            "vase",
+            pages = listOf(vases(from = 0), vases(from = PAGE_SIZE)),
+            totalCount = 2 * PAGE_SIZE,
+        )
+        setDetailResult(
+            "V25",
+            DomainResult.Success(sampleArtObjectDetail(id = "V25", title = "Vase 25", imageUrl = null)),
         )
         setDetailResult(
             "O1",
@@ -116,10 +132,41 @@ class SearchToDetailTest {
     }
 
     @Test
+    fun `scrolling to the end appends the next page, which is kept after opening a result`() {
+        composeRule.onNode(searchField).performTextInput("vase")
+        composeRule.onNode(searchField).performImeAction()
+        composeRule.waitUntilExactlyOneExists(hasText("30 results for “\u2068vase\u2069”"))
+        assertEquals(listOf(1), repository.searchedPages("vase"), "the first page fills the screen")
+
+        // Header first, then one row per vase: the last row of the first page.
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(PAGE_SIZE)
+        composeRule.waitUntil { repository.searchedPages("vase") == listOf(1, 2) }
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(2 * PAGE_SIZE)
+        composeRule.onNode(hasClickAction() and hasText("Vase 29")).assertIsDisplayed()
+
+        composeRule.onNode(hasClickAction() and hasText("Vase 25")).performClick()
+        composeRule.waitUntilExactlyOneExists(isHeading() and hasText("Vase 25"))
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+
+        composeRule.waitUntilExactlyOneExists(hasClickAction() and hasText("Vase 25"))
+        composeRule.onNode(hasClickAction() and hasText("Vase 25")).assertIsDisplayed()
+        assertEquals(listOf(1, 2), repository.searchedPages("vase"), "coming back keeps both pages")
+    }
+
+    @Test
     fun `back on the search screen leaves the app`() {
         composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
 
         assertTrue(composeRule.activity.isFinishing)
+    }
+
+    private companion object {
+        const val PAGE_SIZE = 15
+
+        /** [PAGE_SIZE] vases without images, named "Vase n" from [from]. */
+        fun vases(from: Int) = (from until from + PAGE_SIZE).map { index ->
+            sampleArtObjectSummary(id = "V$index", title = "Vase $index", thumbnailUrl = null)
+        }
     }
 
     /** Replaces the data layer's repository with [repository] in the graph the application started. */

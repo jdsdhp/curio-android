@@ -1,8 +1,8 @@
 package com.jdsdhp.curio.core.domain.repository
 
 import com.jdsdhp.curio.core.domain.model.ArtObjectDetail
-import com.jdsdhp.curio.core.domain.model.ArtObjectSummary
 import com.jdsdhp.curio.core.domain.model.DomainResult
+import com.jdsdhp.curio.core.domain.model.SearchPage
 import com.jdsdhp.curio.core.domain.model.SearchQuery
 
 /**
@@ -18,13 +18,14 @@ import com.jdsdhp.curio.core.domain.model.SearchQuery
  */
 interface CatalogRepository {
     /**
-     * Returns the first page of objects matching [query], in the order the museum ranks them.
-     * No match is a success with an empty list.
+     * Returns page number [page] (from [SearchPage.FIRST_PAGE]) of the objects matching [query],
+     * in the order the museum ranks them. No match is a success with an empty page; a page past
+     * the last one is an empty page with no [SearchPage.nextPage].
      *
-     * Results may be served from a time-limited in-memory cache keyed by [SearchQuery.cacheKey],
-     * so repeating a recent search does not necessarily hit the network.
+     * Pages may be served from a time-limited in-memory cache keyed by [SearchQuery.cacheKey] and
+     * [page], so repeating a recent request does not necessarily hit the network.
      */
-    suspend fun search(query: SearchQuery): DomainResult<List<ArtObjectSummary>>
+    suspend fun search(query: SearchQuery, page: Int): DomainResult<SearchPage>
 
     /**
      * Returns the full description of the object with system number [id], or a failure with

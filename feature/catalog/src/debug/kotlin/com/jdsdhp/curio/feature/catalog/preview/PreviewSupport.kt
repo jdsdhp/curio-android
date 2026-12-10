@@ -46,6 +46,9 @@ private val StandInColor = Color(0xFF2E3B55)
 internal object PreviewObjects {
     const val QUERY = "dragon"
 
+    /** Matches reported for [QUERY] when only some of them are loaded. */
+    const val PAGED_TOTAL = 120
+
     val results = listOf(
         ArtObjectSummary(
             id = "O94917",
