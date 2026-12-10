@@ -31,7 +31,8 @@ In `:core:data`, `apiCall { }` is the single place where exceptions become `Doma
 | Any other non-2xx status (redirects are not followed, so 3xx too) | `Server(code)` |
 | `IOException` (including Ktor's connect, socket and request timeouts) or `UnresolvedAddressException` | `Network` |
 | Serialization, content negotiation or anything else | `Unknown` |
-| Caller cancelled | not caught: the `CancellationException` propagates |
+| `CancellationException` while the caller is still active | `Network` |
+| Caller cancelled | caught only to rethrow it (`ensureActive()`): the `CancellationException` propagates |
 
 Ids that do not look like a museum system number (`O` followed by 1 to 12 digits) are answered with
 `NotFound` without a request. `GetObjectDetailUseCase` also answers `NotFound` for a blank id, and
