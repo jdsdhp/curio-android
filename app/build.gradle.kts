@@ -50,6 +50,8 @@ dependencies {
     testImplementation(testFixtures(projects.core.domain))
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.koin.test)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.ktor.client.mock)
     testImplementation(libs.robolectric)
     // Types named in AppModuleTest's Koin graph verification.
     testImplementation(libs.ktor.client.core)
