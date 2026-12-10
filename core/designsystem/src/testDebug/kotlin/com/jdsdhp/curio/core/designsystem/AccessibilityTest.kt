@@ -36,9 +36,9 @@ import com.jdsdhp.curio.core.designsystem.preview.SearchFieldTypingPreview
 import com.jdsdhp.curio.core.designsystem.preview.SkeletonListPreview
 import com.jdsdhp.curio.core.designsystem.preview.StatusMessageErrorPreview
 import com.jdsdhp.curio.core.designsystem.preview.TopAppBarWithBackPreview
+import kotlin.test.Test
 import kotlin.test.assertTrue
 import org.junit.Rule
-import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config

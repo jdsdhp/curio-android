@@ -5,8 +5,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
 import kotlin.math.pow
+import kotlin.test.Test
 import kotlin.test.assertTrue
-import org.junit.Test
 
 /**
  * WCAG 2.2 contrast for every color role pair the components draw. Text pairs need 4.5:1
