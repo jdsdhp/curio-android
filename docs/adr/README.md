@@ -12,6 +12,7 @@ that were considered.
 | [0004](0004-domain-result-and-errors.md) | Domain result and error model | Accepted |
 | [0005](0005-kotlin-first-stack.md) | Kotlin-first stack: Koin, Ktor, kotlin.test and fakes | Accepted |
 | [0006](0006-vam-collections-api.md) | Victoria and Albert Museum Collections API | Accepted |
+| [0007](0007-search-pagination.md) | Search pagination | Accepted |
 
 A new decision gets the next number. A decision that is replaced keeps its file, with its status
 changed to "superseded by NNNN".

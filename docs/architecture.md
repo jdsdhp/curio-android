@@ -13,25 +13,28 @@ The module structure and the reasons behind it are in [ADR 0001](adr/0001-module
    `uiState` to `Loading` (or `Idle` for blank input) and launches a new job in `viewModelScope`
    that waits 300 ms. See [ADR 0002](adr/0002-search-cancellation.md).
 3. **Use case.** The job calls `SearchObjectsUseCase(text)`, which normalises the text again into a
-   `SearchQuery` and calls `CatalogRepository.search(query)`. Blank input returns an empty success
-   without calling the repository.
+   `SearchQuery` and calls `CatalogRepository.search(query, page = 1)`. Blank input returns
+   `SearchPage.EMPTY` without calling the repository.
 4. **Repository.** `DefaultCatalogRepository.search` reads `InMemoryTtlCache` with
-   `query.cacheKey`. A valid entry is returned at once, with no network call. See
-   [ADR 0003](adr/0003-in-memory-ttl-cache.md).
+   `SearchPageKey(query.cacheKey, page)`. A valid entry is returned at once, with no network call.
+   See [ADR 0003](adr/0003-in-memory-ttl-cache.md).
 5. **Network.** On a miss, `apiCall { withContext(ioDispatcher) { ... } }` (`Dispatchers.IO` in
    production, injected by `dataModule`) calls
-   `KtorCatalogRemoteDataSource.search(query.text)`, which sends
+   `KtorCatalogRemoteDataSource.search(query.text, page)`, which sends
    `GET https://api.vam.ac.uk/v2/objects/search?q=…&page_size=20&page=1&images_exist=1` and parses
    the body into `SearchResponseDto`.
-6. **Mapper.** `SearchResponseDto.toSummaries()` turns records into `ArtObjectSummary` values:
-   blank values and "Unknown" makers become `null`, records without an id or with a repeated id are
-   dropped, and the IIIF base URL becomes a 400 px thumbnail URL.
+6. **Mapper.** `SearchResponseDto.toSearchPage(page)` builds a `SearchPage`: the records become
+   `ArtObjectSummary` values (blank values and "Unknown" makers become `null`, records without an
+   id or with a repeated id are dropped, and the IIIF base URL becomes a 400 px thumbnail URL),
+   `record_count` becomes `totalCount`, and `nextPage` is `page + 1` while the page is before the
+   `pages` count the API reports, otherwise `null`.
 7. **Result.** `apiCall` returns `DomainResult.Success`, or a `DomainResult.Failure` with a
    `DomainError` ([ADR 0004](adr/0004-domain-result-and-errors.md)). Only a success is put in the
    cache.
 8. **UI state.** Back in the job, `ensureActive()` and an "is this still the active query" check
-   guard the write. The result becomes `SearchUiState.Results`, `Empty` or `Error`, and
-   `SearchRoute` collects `uiState` with `collectAsStateWithLifecycle`.
+   guard the write. The result becomes `SearchUiState.Results` (the items, the total and
+   `NextPageState.Available` or `AllLoaded`), `Empty` or `Error`, and `SearchRoute` collects
+   `uiState` with `collectAsStateWithLifecycle`. The header shows the total number of matches.
 
 ```mermaid
 sequenceDiagram
@@ -48,16 +51,16 @@ sequenceDiagram
     VM->>VM: cancel previous job, uiState = Loading
     VM->>VM: launch job, delay(300 ms)
     VM->>UC: invoke("teapot")
-    UC->>Repo: search(SearchQuery)
-    Repo->>Cache: get(cacheKey)
+    UC->>Repo: search(SearchQuery, page = 1)
+    Repo->>Cache: get(cacheKey, page)
     alt valid entry
-        Cache-->>Repo: summaries
+        Cache-->>Repo: SearchPage
     else missing or expired
         Cache-->>Repo: null
-        Repo->>API: GET objects/search?q=teapot
+        Repo->>API: GET objects/search?q=teapot&page=1
         API-->>Repo: SearchResponseDto
-        Repo->>Repo: toSummaries()
-        Repo->>Cache: put(cacheKey, summaries)
+        Repo->>Repo: toSearchPage(1)
+        Repo->>Cache: put((cacheKey, page), SearchPage)
     end
     Repo-->>UC: DomainResult
     UC-->>VM: DomainResult
@@ -68,6 +71,27 @@ sequenceDiagram
 If the user types again at any point before the last step, the job is cancelled: the delay or the
 HTTP request throws `CancellationException`, nothing is cached and nothing is written to
 `uiState`.
+
+## Search: the next page
+
+See [ADR 0007](adr/0007-search-pagination.md).
+
+1. **Screen.** While the results are `NextPageState.Available`, `SearchScreen` watches the list and
+   calls `onEndReached()` when the last visible row is within 5 rows of the end. The screen keeps
+   no paging state of its own.
+2. **ViewModel.** `onEndReached` does nothing unless the state is `Available`. Otherwise, in the
+   same call, it sets `NextPageState.Loading` (the list ends with a placeholder card announced as
+   "Loading more results") and launches the request in the same single job as the first page, so
+   only one request runs at a time.
+3. **Use case to network.** `SearchObjectsUseCase(text, page)` and the repository work as for the
+   first page, with the page's own cache entry.
+4. **UI state.** The same two guards as the first page protect the write. The new items are
+   appended without the ids already listed, the total stays the first page's, and the state becomes
+   `Available` or `AllLoaded`. On a failure the loaded items stay and the state becomes
+   `NextPageState.Error`: the list ends with "Couldn't load more results" and "Try again", which
+   calls `onRetryNextPage()` for the same page. Reaching the end again does not retry it.
+5. **Cancellation.** A new query, clearing the field or retrying the whole search cancels a next
+   page in flight like any other request; a page of a previous query is never appended.
 
 ## Opening a detail
 
@@ -97,7 +121,8 @@ HTTP request throws `CancellationException`, nothing is cached and nothing is wr
    for.
 8. **Back.** System back, the predictive back gesture and the top bar's back button pop the entry.
    Its ViewModel store is cleared, which cancels a load still in flight. The search entry kept its
-   own saved state, so the query, the results and the list's scroll position are as they were.
+   own saved state, so the query, every loaded page and the list's scroll position are as they
+   were.
 
 ```mermaid
 sequenceDiagram

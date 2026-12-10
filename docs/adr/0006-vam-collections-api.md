@@ -13,8 +13,9 @@ at least three fields. Reviewers must be able to run the app without creating ac
 Use the [V&A Collections API v2](https://developers.vam.ac.uk/guide/v2/welcome.html)
 (`https://api.vam.ac.uk/v2/`):
 
-- `GET objects/search?q=…&page_size=20&page=1&images_exist=1` for search. Only objects with an
-  image are requested, because the app is about looking at objects.
+- `GET objects/search?q=…&page_size=20&page=N&images_exist=1` for search, one page of 20 at a
+  time ([0007](0007-search-pagination.md)). Only objects with an image are requested, because the
+  app is about looking at objects.
 - `GET object/{systemNumber}` for the detail.
 
 Reasons:
@@ -35,7 +36,8 @@ Reasons:
   reduced to plain text (`toDisplayText`). The UI falls back from a missing title to the object type, then to
   "Untitled object".
 - Object ids are validated (`SystemNumber`: `O` followed by 1 to 12 digits) before they are sent.
-- Only the first page of 20 results is shown; the API supports paging, which the app does not use.
+- Results are paged by the API; how the app pages through them, and the API's limit on deep
+  paging, are in [0007](0007-search-pagination.md).
 - The collection data and images are made available under the
   [V&A website terms of use](https://www.vam.ac.uk/info/va-websites-terms-conditions) (the
   developer guide points to section 9.3). Image reuse is limited to non-commercial purposes and

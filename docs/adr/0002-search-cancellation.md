@@ -40,6 +40,12 @@ The keyboard search action (`onSearchAction`) starts a pending search without wa
 debounce, and retries a failed one. `onRetry` repeats the current query. A non-blank query restored
 after process death is searched at once.
 
+Pagination ([0007](0007-search-pagination.md)) reuses the same job: the request for a next page
+runs in the one search `Job`, so steps 2 and 4 apply to it unchanged. A new query, clearing the
+field or `onRetry` cancels a next page in flight exactly as it cancels a first page, and a next
+page that returns after its query was replaced is never appended. At most one request, first page
+or next page, runs at a time.
+
 ## Consequences
 
 - The screen never shows results that belong to a query other than the one in the field, not even
@@ -48,6 +54,7 @@ after process death is searched at once.
 - A superseded request is aborted as soon as it is cancelled, and its result is neither published
   nor cached (`CatalogApiTest`, `DefaultCatalogRepositoryTest`).
 - Fast typing sends one request for the final query.
+- A page of a previous query can never be appended to the current list.
 - The logic is imperative (one job, one flag for the pending debounce) rather than a flow chain. It
   is short and is covered by `SearchViewModelTest` with virtual time.
 
