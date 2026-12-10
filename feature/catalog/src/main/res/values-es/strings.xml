@@ -19,4 +19,26 @@
     <string name="catalog_error_unexpected_title">Algo salió mal</string>
     <string name="catalog_error_unexpected_body">La colección envió una respuesta que no se pudo leer. Vuelve a intentarlo.</string>
     <string name="catalog_retry">Reintentar</string>
+
+    <string name="catalog_detail_title">Detalles del objeto</string>
+    <string name="catalog_detail_loading">Cargando objeto</string>
+    <string name="catalog_detail_section_details">Detalles</string>
+    <string name="catalog_detail_section_description">Descripción</string>
+    <plurals name="catalog_detail_label_makers">
+        <item quantity="one">Autor</item>
+        <item quantity="many">Autores</item>
+        <item quantity="other">Autores</item>
+    </plurals>
+    <string name="catalog_detail_label_date">Fecha</string>
+    <string name="catalog_detail_label_place">Lugar de origen</string>
+    <string name="catalog_detail_label_materials">Materiales y técnicas</string>
+    <string name="catalog_detail_label_dimensions">Dimensiones</string>
+    <string name="catalog_detail_label_categories">Categorías</string>
+    <string name="catalog_detail_label_credit">Procedencia</string>
+    <string name="catalog_detail_label_number">Registro del museo</string>
+    <string name="catalog_detail_open_website">Ver en la web del museo</string>
+    <string name="catalog_detail_attribution">Información e imágenes por cortesía del Victoria and Albert Museum, Londres.</string>
+    <string name="catalog_detail_not_found_title">Objeto no encontrado</string>
+    <string name="catalog_detail_not_found_body">Este objeto ya no está en la colección en línea.</string>
+    <string name="catalog_detail_back_to_search">Volver a la búsqueda</string>
 </resources>

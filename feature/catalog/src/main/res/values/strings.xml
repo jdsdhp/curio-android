@@ -24,4 +24,27 @@
     <string name="catalog_error_unexpected_title">Something went wrong</string>
     <string name="catalog_error_unexpected_body">The collection sent an answer that could not be read. Try again.</string>
     <string name="catalog_retry">Try again</string>
+
+    <!-- Detail screen -->
+    <string name="catalog_detail_title">Object details</string>
+    <string name="catalog_detail_loading">Loading object</string>
+    <string name="catalog_detail_section_details">Details</string>
+    <string name="catalog_detail_section_description">Description</string>
+    <plurals name="catalog_detail_label_makers">
+        <item quantity="one">Maker</item>
+        <item quantity="other">Makers</item>
+    </plurals>
+    <string name="catalog_detail_label_date">Date</string>
+    <string name="catalog_detail_label_place">Place of origin</string>
+    <string name="catalog_detail_label_materials">Materials and techniques</string>
+    <string name="catalog_detail_label_dimensions">Dimensions</string>
+    <string name="catalog_detail_label_categories">Categories</string>
+    <string name="catalog_detail_label_credit">Credit line</string>
+    <string name="catalog_detail_label_number">Museum record</string>
+    <string name="catalog_detail_open_website">View on the museum\'s website</string>
+    <!-- The museum's terms ask apps that use its collection data to credit it. -->
+    <string name="catalog_detail_attribution">Information and images courtesy of the Victoria and Albert Museum, London.</string>
+    <string name="catalog_detail_not_found_title">Object not found</string>
+    <string name="catalog_detail_not_found_body">This object is no longer in the online collection.</string>
+    <string name="catalog_detail_back_to_search">Back to search</string>
 </resources>

@@ -13,7 +13,9 @@ import coil3.compose.LocalAsyncImagePreviewHandler
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import com.jdsdhp.curio.core.designsystem.theme.CurioTheme
+import com.jdsdhp.curio.core.domain.model.ArtObjectDetail
 import com.jdsdhp.curio.core.domain.model.ArtObjectSummary
+import com.jdsdhp.curio.core.domain.model.Dimension
 import com.jdsdhp.curio.core.domain.model.Maker
 
 /**
@@ -72,5 +74,45 @@ internal object PreviewObjects {
             place = "Fujian province",
             thumbnailUrl = null,
         ),
+    )
+
+    /** A fully described object, every row filled. */
+    val dragonRobe = ArtObjectDetail(
+        id = "O94917",
+        title = "Dragon robe",
+        objectType = "Robe",
+        makers = listOf(
+            Maker(name = "Unknown maker", role = null),
+            Maker(name = "Imperial workshops", role = "workshop"),
+        ),
+        productionDate = "1862-1874",
+        placeOfOrigin = "China",
+        materialsAndTechniques = "Silk, embroidered with silk and gold thread",
+        dimensions = listOf(
+            Dimension(label = "Length", value = "142", unit = "cm"),
+            Dimension(label = "Width", value = "190", unit = "cm"),
+        ),
+        description = "A court robe embroidered with nine dragons among clouds above waves breaking on rocks.",
+        categories = listOf("Textiles", "Clothing", "Chinese art"),
+        creditLine = "Given by Mrs Example",
+        imageUrl = "preview://robe/full",
+        collectionPageUrl = "https://collections.vam.ac.uk/item/O94917/",
+    )
+
+    /** A sparse record: no title, no image, most rows missing. */
+    val sparseTeapot = ArtObjectDetail(
+        id = "O1281443",
+        title = null,
+        objectType = "Teapot",
+        makers = emptyList(),
+        productionDate = "about 1775",
+        placeOfOrigin = null,
+        materialsAndTechniques = null,
+        dimensions = emptyList(),
+        description = null,
+        categories = emptyList(),
+        creditLine = null,
+        imageUrl = null,
+        collectionPageUrl = "https://collections.vam.ac.uk/item/O1281443/",
     )
 }
