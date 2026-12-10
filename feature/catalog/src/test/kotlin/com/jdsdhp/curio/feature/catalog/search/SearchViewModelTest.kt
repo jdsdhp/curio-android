@@ -3,8 +3,12 @@ package com.jdsdhp.curio.feature.catalog.search
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import app.cash.turbine.test
+import com.jdsdhp.curio.core.domain.model.ArtObjectDetail
+import com.jdsdhp.curio.core.domain.model.ArtObjectSummary
 import com.jdsdhp.curio.core.domain.model.DomainError
 import com.jdsdhp.curio.core.domain.model.DomainResult
+import com.jdsdhp.curio.core.domain.model.SearchQuery
+import com.jdsdhp.curio.core.domain.repository.CatalogRepository
 import com.jdsdhp.curio.core.domain.testing.FakeCatalogRepository
 import com.jdsdhp.curio.core.domain.testing.sampleArtObjectSummary
 import com.jdsdhp.curio.core.domain.usecase.SearchObjectsUseCase
@@ -17,13 +21,18 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.Rule
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -87,6 +96,28 @@ class SearchViewModelTest {
         assertEquals(1, repository.searchCallCount("a"))
         assertEquals(SearchUiState.Results("ab", resultsAb), viewModel.uiState.value)
         assertEquals("ab", viewModel.query)
+    }
+
+    @Test
+    fun `a search that ignores cancellation still cannot publish stale results`() = runTest {
+        val repository = CancellationIgnoringRepository()
+        val viewModel = SearchViewModel(SearchObjectsUseCase(repository), SavedStateHandle())
+        viewModel.onQueryChange("a")
+        passDebounce()
+        assertEquals(listOf("a"), repository.calls)
+
+        viewModel.onQueryChange("ab")
+        passDebounce()
+        repository.release("ab")
+        runCurrent()
+        assertEquals(SearchUiState.Results("ab", resultsAb), viewModel.uiState.value)
+
+        // The call for "a" was cancelled, yet it returns its results normally.
+        repository.release("a")
+        advanceUntilIdle()
+
+        assertEquals(listOf("a"), repository.completedAfterCancellation)
+        assertEquals(SearchUiState.Results("ab", resultsAb), viewModel.uiState.value)
     }
 
     @Test
@@ -303,5 +334,29 @@ class SearchViewModelTest {
         runCurrent()
 
         assertTrue(gate.wasCancelled)
+    }
+
+    /**
+     * A repository that breaks the cancellation contract on purpose: each call waits in a
+     * NonCancellable block until released, then returns its results normally even when its
+     * caller was cancelled in the meantime.
+     */
+    private inner class CancellationIgnoringRepository : CatalogRepository {
+        private val gates = mutableMapOf<String, CompletableDeferred<Unit>>()
+        val calls = mutableListOf<String>()
+        val completedAfterCancellation = mutableListOf<String>()
+
+        fun release(query: String) {
+            gates.getOrPut(query) { CompletableDeferred() }.complete(Unit)
+        }
+
+        override suspend fun search(query: SearchQuery): DomainResult<List<ArtObjectSummary>> {
+            calls += query.text
+            withContext(NonCancellable) { gates.getOrPut(query.text) { CompletableDeferred() }.await() }
+            if (!currentCoroutineContext().isActive) completedAfterCancellation += query.text
+            return DomainResult.Success(if (query.text == "a") resultsA else resultsAb)
+        }
+
+        override suspend fun getObjectDetail(id: String): DomainResult<ArtObjectDetail> = error("Not used")
     }
 }

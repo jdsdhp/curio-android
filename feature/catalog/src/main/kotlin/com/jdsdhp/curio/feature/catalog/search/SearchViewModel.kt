@@ -11,6 +11,7 @@ import com.jdsdhp.curio.core.domain.model.fold
 import com.jdsdhp.curio.core.domain.usecase.SearchObjectsUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,9 +36,10 @@ import kotlinx.coroutines.launch
  * 2. replaces the state with [SearchUiState.Loading] (or [SearchUiState.Idle] for blank input),
  *
  * and only then starts a new job that waits [DEBOUNCE_MILLIS] before calling the use case. All of
- * this runs on the main thread (`viewModelScope`), and a cancelled coroutine cannot resume
- * normally once cancelled (prompt cancellation), so a superseded search can never write
- * [uiState]. The screen therefore never shows results for a query other than the current one,
+ * this runs on the main thread (`viewModelScope`). Before writing its outcome, a search checks
+ * that its job is still active and that its query is still the active one, so a superseded
+ * search can never write [uiState], even if the use case returns normally after being
+ * cancelled. The screen therefore never shows results for a query other than the current one,
  * not even for a single frame.
  *
  * Inputs that normalise to the same query (case and spacing, see [SearchQuery]) do not start a
@@ -108,7 +110,13 @@ class SearchViewModel(
                 delay(DEBOUNCE_MILLIS)
                 awaitingDebounce = false
             }
-            mutableUiState.value = searchObjects(target.text).fold(
+            val result = searchObjects(target.text)
+            // Do not rely on the callee honouring cancellation: a call that ignores it (for
+            // example one that suspends in a NonCancellable block) still returns normally after
+            // its caller was cancelled. A superseded search stops here instead of publishing.
+            ensureActive()
+            if (target.cacheKey != activeQuery?.cacheKey) return@launch
+            mutableUiState.value = result.fold(
                 onSuccess = { items ->
                     if (items.isEmpty()) {
                         SearchUiState.Empty(target.text)
