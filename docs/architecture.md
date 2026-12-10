@@ -71,22 +71,57 @@ HTTP request throws `CancellationException`, nothing is cached and nothing is wr
 
 ## Opening a detail
 
-Tapping a result calls `onObjectClick(objectId)` with the object's system number.
-
-> The detail screen and navigation are not on `develop` yet: `MainActivity` shows
-> `SearchRoute(onObjectClick = {})`. The domain and data parts below are in place and tested.
-
-1. **Use case.** `GetObjectDetailUseCase(id)` trims the id. A blank id returns
+1. **Navigation.** Tapping a result calls `onObjectClick(objectId)` with the object's system
+   number. `CurioNavDisplay` in `:app` pushes `DetailKey(objectId)` onto the Navigation 3 back
+   stack, unless a detail is already on top (a second fast tap opens nothing more). The back stack
+   holds serializable keys and is saved, so it survives rotation and process death.
+2. **ViewModel.** `DetailRoute` obtains `DetailViewModel` with
+   `koinViewModel(key = objectId) { parametersOf(objectId) }`. The entry's own ViewModel store
+   (`rememberViewModelStoreNavEntryDecorator`) scopes it to this screen. It starts loading when it
+   is created: `uiState` is `DetailUiState.Loading`.
+3. **Use case.** `GetObjectDetailUseCase(id)` trims the id. A blank id returns
    `Failure(DomainError.NotFound)` without calling the repository.
-2. **Repository.** `DefaultCatalogRepository.getObjectDetail(id)` rejects ids that do not match
+4. **Repository.** `DefaultCatalogRepository.getObjectDetail(id)` rejects ids that do not match
    `SystemNumber` (`O` followed by 1 to 12 digits) with `NotFound`, without a request. Details are
    not cached.
-3. **Network.** `KtorCatalogRemoteDataSource.getObject(id)` sends `GET object/{id}`, with the id
+5. **Network.** `KtorCatalogRemoteDataSource.getObject(id)` sends `GET object/{id}`, with the id
    appended as a single encoded path segment. A 404 becomes `DomainError.NotFound`.
-4. **Mapper.** `ObjectResponseDto.toDetail(id)` builds an `ArtObjectDetail`: the first non-blank
+6. **Mapper.** `ObjectResponseDto.toDetail(id)` builds an `ArtObjectDetail`: the first non-blank
    title, makers without "Unknown" or repeats, the first non-blank of summary, brief and physical
    description as plain text, dimensions, categories, credit line, a 1600 px IIIF image URL and the
    object's page on the collections website.
+7. **UI state.** The result becomes `DetailUiState.Content`, `NotFound` (no retry: the screen
+   offers a way back instead) or `Error` (with retry). `DetailScreen` shows the facts as label and
+   value rows, skipping rows without a value, then the description, a button that opens the
+   museum's page (only for an `https` URL with a host) and the attribution line the museum asks
+   for.
+8. **Back.** System back, the predictive back gesture and the top bar's back button pop the entry.
+   Its ViewModel store is cleared, which cancels a load still in flight. The search entry kept its
+   own saved state, so the query, the results and the list's scroll position are as they were.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Nav as CurioNavDisplay
+    participant VM as DetailViewModel
+    participant UC as GetObjectDetailUseCase
+    participant Repo as DefaultCatalogRepository
+    participant API as Museum API (Ktor)
+
+    User->>Nav: taps a result
+    Nav->>Nav: backStack.add(DetailKey(id))
+    Nav->>VM: koinViewModel { parametersOf(id) }
+    VM->>UC: invoke(id)
+    UC->>Repo: getObjectDetail(id)
+    Repo->>API: GET object/{id}
+    API-->>Repo: ObjectResponseDto
+    Repo->>Repo: toDetail(id)
+    Repo-->>UC: DomainResult
+    UC-->>VM: DomainResult
+    VM-->>Nav: uiState = Content / NotFound / Error
+    User->>Nav: back
+    Nav->>Nav: pop entry, clear its ViewModel store
+```
 
 ## Where the tests sit
 
@@ -97,10 +132,12 @@ Tapping a result calls `onObjectClick(objectId)` with the object's system number
 | Cache and repository | `:core:data` | JVM (Android unit test) | `InMemoryTtlCacheTest`, `DefaultCatalogRepositoryTest` with `TestTimeSource` |
 | HTTP contract and error mapping | `:core:data` | JVM, Ktor `MockEngine` | `CatalogApiTest` with recorded JSON fixtures, `ApiCallTest` |
 | Mapping | `:core:data` | JVM | `CatalogMappersTest`, `DisplayTextTest`, `IiifImageTest` |
-| ViewModel | `:feature:catalog` | JVM, virtual time | `SearchViewModelTest` |
-| Screen semantics and accessibility | `:feature:catalog`, `:core:designsystem` | Robolectric | `SearchScreenTest`, `AccessibilityTest` |
-| Screenshots | `:feature:catalog`, `:core:designsystem` | Robolectric + Roborazzi | `SearchScreenScreenshotTest`, `ComponentScreenshotTest` |
+| ViewModel | `:feature:catalog` | JVM, virtual time | `SearchViewModelTest`, `DetailViewModelTest` |
+| Screen semantics and accessibility | `:feature:catalog`, `:core:designsystem` | Robolectric | `SearchScreenTest`, `DetailScreenTest`, `AccessibilityTest` |
+| Screenshots | `:feature:catalog`, `:core:designsystem` | Robolectric + Roborazzi | `SearchScreenScreenshotTest`, `DetailScreenScreenshotTest`, `ComponentScreenshotTest` |
+| End to end | `:app` | Robolectric | `SearchToDetailTest`: the real activity, navigation and Koin graph with only the repository replaced by `FakeCatalogRepository` |
 | Dependency graph | `:app`, `:core:data`, `:feature:catalog` | JVM | `AppModuleTest`, `DataModuleTest`, `CatalogFeatureModuleTest` |
 | Layer boundary | `:feature:catalog` | JVM | `CatalogModuleTest` |
 
-No test needs an emulator or the network.
+No test needs an emulator or the network. Checks made by hand on an emulator are listed in
+[accessibility.md](accessibility.md).
