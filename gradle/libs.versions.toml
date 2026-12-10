@@ -9,8 +9,7 @@ jvmTarget = "17"
 
 # Build tooling
 agp = "9.5.3"
-# 2.5.0 is out, but Hilt 2.61 bundles kotlin-metadata-jvm that reads metadata up to 2.4 only.
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 
 # AndroidX
 androidx-activity = "1.13.0"
