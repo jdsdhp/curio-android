@@ -32,4 +32,6 @@ dependencies {
     implementation(libs.koin.android)
 
     testImplementation(libs.koin.test)
+    // Types named in AppModuleTest's Koin graph verification.
+    testImplementation(libs.ktor.client.core)
 }
