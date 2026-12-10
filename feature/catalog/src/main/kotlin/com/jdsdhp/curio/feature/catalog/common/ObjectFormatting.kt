@@ -1,6 +1,10 @@
 package com.jdsdhp.curio.feature.catalog.common
 
+import com.jdsdhp.curio.core.domain.model.ArtObjectDetail
 import com.jdsdhp.curio.core.domain.model.ArtObjectSummary
+import com.jdsdhp.curio.core.domain.model.Dimension
+import com.jdsdhp.curio.core.domain.model.Maker
+import java.net.URI
 
 /**
  * The name to show for an object. Many museum objects have no title, so the object type
@@ -12,3 +16,43 @@ internal fun displayTitle(title: String?, objectType: String?, untitled: String)
 /** Who made the object and where, as one line ("Wedgwood, Staffordshire"), or null when neither is known. */
 internal fun ArtObjectSummary.makerAndPlaceLine(): String? =
     listOfNotNull(maker?.name, place).filter { it.isNotBlank() }.joinToString(separator = ", ").ifEmpty { null }
+
+/**
+ * The people and organisations that made an object, one per line, each with their role in
+ * parentheses when the museum records one ("Wedgwood (manufacturer)"). Null when there are none.
+ */
+internal fun makersLines(makers: List<Maker>): String? = makers
+    .filter { it.name.isNotBlank() }
+    .joinToString(separator = "\n") { maker ->
+        val role = maker.role?.takeIf { it.isNotBlank() }
+        if (role == null) maker.name else "${maker.name} ($role)"
+    }.ifEmpty { null }
+
+/** Measurements one per line, as the museum lists them ("Height: 30.5 cm"). Null when there are none. */
+internal fun dimensionsLines(dimensions: List<Dimension>): String? = dimensions
+    .filter { it.value.isNotBlank() }
+    .joinToString(separator = "\n") { dimension ->
+        val amount = listOfNotNull(dimension.value, dimension.unit?.takeIf { it.isNotBlank() }).joinToString(" ")
+        if (dimension.label.isBlank()) amount else "${dimension.label}: $amount"
+    }.ifEmpty { null }
+
+/** Subject categories as one comma-separated line, or null when there are none. */
+internal fun categoriesLine(categories: List<String>): String? =
+    categories.filter { it.isNotBlank() }.joinToString(separator = ", ").ifEmpty { null }
+
+/**
+ * The line under the title on the detail screen: the object type, unless the type already
+ * stands in for a missing title.
+ */
+internal fun ArtObjectDetail.headerSubtitle(): String? = objectType?.takeIf {
+    !title.isNullOrBlank() && it.isNotBlank()
+}
+
+/**
+ * Whether [url] may be handed to the system to open: only absolute `https` links with a host, so
+ * a malformed or unexpected value from the API can never open another app or a cleartext page.
+ */
+internal fun isOpenableLink(url: String): Boolean {
+    val uri = runCatching { URI(url) }.getOrNull() ?: return false
+    return uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrEmpty()
+}
