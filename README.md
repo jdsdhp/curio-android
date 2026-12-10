@@ -1,12 +1,17 @@
 # Curio
 
 Curio is a small Android app, written entirely in Jetpack Compose, for searching the collections of
-the Victoria and Albert Museum in London. It searches as you type and lists the matching objects
-with a thumbnail, title, maker, place and date.
+the Victoria and Albert Museum in London. It searches as you type, lists the matching objects with
+a thumbnail, title, maker, place and date, and opens a detail screen with the object's image, facts,
+description and a link to its page on the museum's website.
 
 ## Screenshots
 
-_To be added._
+| Search | Detail | Search, dark | Detail, dark | Detail, Spanish |
+| --- | --- | --- | --- | --- |
+| ![Search results for "teapot"](docs/screenshots/search-light.jpg) | ![Detail of a teapot](docs/screenshots/detail-light.jpg) | ![Search results in dark theme](docs/screenshots/search-dark.jpg) | ![Detail in dark theme](docs/screenshots/detail-dark.jpg) | ![Detail with the interface in Spanish](docs/screenshots/detail-spanish.jpg) |
+
+Object images and data: Victoria and Albert Museum, London.
 
 ## The API
 
@@ -29,8 +34,10 @@ Details and alternatives: [ADR 0006](docs/adr/0006-vam-collections-api.md).
 
 - Android Studio 2026.2.2 or later, with Android SDK Platform 37.1 (the app's `compileSdk`;
   `minSdk` is 26).
-- For the command line: JDK 21 or later (CI uses Temurin 21; Android Studio's bundled JBR also
-  works), and the SDK location in `local.properties` (`sdk.dir=...`) or `ANDROID_HOME`.
+- For the command line: JDK 21 or later. The modules compile to Java 17 bytecode, but Robolectric
+  needs Java 21 to run the UI and screenshot tests on API 36. CI uses Temurin 21; Android Studio's
+  bundled JBR also works. The SDK location goes in `local.properties` (`sdk.dir=...`) or
+  `ANDROID_HOME`.
 - No API key or other configuration.
 
 **Android Studio:** open the project folder and run the `app` configuration.
@@ -89,9 +96,9 @@ graph TD
 | --- | --- | --- |
 | `:core:domain` | Domain | Pure Kotlin: models, `SearchQuery` normalisation, `DomainResult` and `DomainError`, the `CatalogRepository` interface, `SearchObjectsUseCase` and `GetObjectDetailUseCase`. Publishes test fakes. |
 | `:core:data` | Data | Ktor client for the V&A API, DTOs and mappers, `InMemoryTtlCache`, and `DefaultCatalogRepository`. Only `dataModule` is public. |
-| `:feature:catalog` | Presentation | Screens, `SearchViewModel` and UI state, user-facing strings. Sees the domain, never the data layer. |
+| `:feature:catalog` | Presentation | Search and detail screens, `SearchViewModel` and `DetailViewModel` with their UI states, user-facing strings in English and Spanish. Sees the domain, never the data layer. |
 | `:core:designsystem` | Presentation | Theme, tokens and stateless components (`CurioSearchField`, `ObjectCard`, `StatusMessage`, ...). Knows nothing about the domain. |
-| `:app` | Composition root | `MainActivity`, `CurioApplication`, the Koin graph (`appModule`) and the Coil image loader. |
+| `:app` | Composition root | `MainActivity`, Navigation 3 back stack (`CurioNavDisplay`), `CurioApplication`, the Koin graph (`appModule`), the HTTPS-only Coil image loader and the per-app language list. |
 
 A data-flow walk-through of a search and a detail request is in
 [docs/architecture.md](docs/architecture.md).
@@ -128,6 +135,9 @@ and Ktor aborts the HTTP request when its coroutine is cancelled. `CancellationE
 converted into an error: `apiCall`, the one place where exceptions become `DomainError`s, rethrows
 it when the caller was cancelled.
 
+The detail screen follows the same rule: `DetailViewModel` is scoped to its navigation entry, so
+leaving the screen clears it and cancels a load still in flight.
+
 [ADR 0002](docs/adr/0002-search-cancellation.md), and the error model in
 [ADR 0004](docs/adr/0004-domain-result-and-errors.md).
 
@@ -146,16 +156,16 @@ test cancellation.
 
 ## Testing
 
-302 tests, all on the JVM (Robolectric for UI); none needs an emulator or the network.
+353 tests, all on the JVM (Robolectric for UI); none needs an emulator or the network.
 
 | Layer | What is tested | Tools | Tests |
 | --- | --- | --- | --- |
 | Domain | Query normalisation and cache keys, both use cases against `FakeCatalogRepository`, `DomainResult`, the fake itself | kotlin.test, coroutines-test | 27 |
 | Data | Cache expiry boundaries, LRU and concurrency; repository cache hits, refetch after expiry, failures and cancellations not cached; HTTP requests, status mapping and cancellation; mapping of recorded API responses; DI graph | kotlin.test, coroutines-test, `TestTimeSource`, Ktor `MockEngine` | 68 |
-| Presentation: logic | `SearchViewModel` (debounce, cancellation, stale results, retry, process death), error and title formatting, DI graph, layer boundary | kotlin.test, coroutines-test, Turbine | 29 |
-| Presentation: screen | Search screen semantics and accessibility checks (12), screenshots of 5 states in 5 configurations (25) | Robolectric, Compose UI test, Roborazzi, Accessibility Test Framework | 37 |
+| Presentation: logic | `SearchViewModel` (debounce, cancellation, stale results, retry, process death), `DetailViewModel` (loading, not found, retry, cancellation), formatting of titles, makers, dimensions and errors, DI graph, layer boundary | kotlin.test, coroutines-test, Turbine | 41 |
+| Presentation: screens | Search (12) and detail (10) screen semantics and accessibility checks; screenshots of 5 states of each screen in 5 configurations (50) | Robolectric, Compose UI test, Roborazzi, Accessibility Test Framework | 72 |
 | Design system | Component screenshots (120), accessibility (9), color contrast (5), reduced motion (2) | Robolectric, Roborazzi, Accessibility Test Framework | 136 |
-| App | Koin graph verification, HTTPS-only image loading | kotlin.test, koin-test | 5 |
+| App | End-to-end search, open a result and come back (system back and top bar), detail load cancelled on leaving, back on search leaves the app (4); Koin graph verification (2); HTTPS-only image loading (3) | Robolectric, Compose UI test, koin-test, `FakeCatalogRepository` | 9 |
 
 ## Quality gates and CI
 
@@ -167,15 +177,18 @@ test cancellation.
 - Koin graph verification and accessibility checks run as ordinary tests.
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the one-line command
-above on JDK 21 for every push and pull request to `main` and `develop`, and uploads reports,
-test results and screenshot diffs when it fails.
+above on JDK 21 for every push and pull request to `main` and `develop`. When it fails, it lists
+every screenshot that changed or has no golden, with Roborazzi's difference percentage when there
+is one, and uploads reports, test results and screenshot diffs.
 
 ## Accessibility and localisation
 
 Color contrast, touch target size, labels, headings and live-region announcements are asserted by
 tests; screenshots cover dark theme, 200% font scale and a right-to-left pseudolocale, and the
-loading shimmer stops when animations are turned off. Strings are in English and Spanish. Details
-in [docs/design-system.md](docs/design-system.md).
+loading shimmer stops when animations are turned off. The same checks were repeated by hand on an
+emulator. The interface is in English and Spanish, selectable per app in the system settings on
+Android 13 and later; object data from the museum is in English. Details in
+[docs/accessibility.md](docs/accessibility.md) and [docs/design-system.md](docs/design-system.md).
 
 ## Trade-offs and what was left out
 
@@ -199,6 +212,7 @@ in [docs/design-system.md](docs/design-system.md).
 | SDK | `minSdk` / `targetSdk` / `compileSdk` | 26 / 37 / 37.1 |
 | UI | Jetpack Compose BOM (Material 3) | 2026.12.00 |
 | AndroidX | Activity / Lifecycle | 1.13.0 / 2.11.1 |
+| Navigation | Navigation 3 | 1.2.2 |
 | Concurrency | kotlinx.coroutines | 1.11.0 |
 | Dependency injection | Koin (BOM) | 4.2.2 |
 | Networking | Ktor client (CIO engine), kotlinx.serialization | 3.6.2, 1.13.0 |
@@ -213,6 +227,7 @@ Versions are defined in [`gradle/libs.versions.toml`](gradle/libs.versions.toml)
 - Object data and images are provided by the Victoria and Albert Museum, London, through the V&A
   Collections API, under the
   [V&A website terms of use](https://www.vam.ac.uk/info/va-websites-terms-conditions) (section 9.3,
-  as the API documentation states). They are used here for non-commercial purposes only.
+  as the API documentation states). They are used here for non-commercial purposes only, and the
+  detail screen credits the museum.
 - The design system bundles the Fraunces and Inter fonts, both under the SIL Open Font License 1.1.
   The licence texts and sources are in [`core/designsystem/licenses/`](core/designsystem/licenses/).
