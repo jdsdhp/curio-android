@@ -31,6 +31,7 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 rootProject.name = "curio"
 
+include(":app")
 include(":core:data")
 include(":core:designsystem")
 include(":core:domain")

@@ -1,0 +1,27 @@
+plugins {
+    alias(libs.plugins.curio.android.application)
+    alias(libs.plugins.curio.android.compose)
+    alias(libs.plugins.curio.hilt)
+}
+
+android {
+    namespace = "com.jdsdhp.curio"
+
+    defaultConfig {
+        applicationId = "com.jdsdhp.curio"
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+}
+
+// The app module is the composition root: the only module that sees :core:data.
+dependencies {
+    implementation(projects.core.data)
+    implementation(projects.core.designsystem)
+    implementation(projects.core.domain)
+    implementation(projects.feature.catalog)
+
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.compose.material3)
+}
