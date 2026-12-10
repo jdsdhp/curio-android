@@ -45,6 +45,22 @@ jobs:
           koverXmlReportCoverage
           :app:assembleDebug
 
+      # Lists every screenshot that did not match its golden, with Roborazzi's own diff figure,
+      # so a failing run shows how large the difference is without downloading the artifacts.
+      - name: Print screenshot differences
+        if: failure()
+        run: |
+          results=$(find . -path '*/build/test-results/roborazzi/*/results/*.json' -print0 \
+            | xargs -0 -r jq -r 'select(.type != "unchanged" and .type != "recorded")
+                | [.type, (.diff_percentage // "n/a" | tostring), .golden_file_path] | @tsv' \
+            | sed "s|$GITHUB_WORKSPACE/||" | sort -k3)
+          if [ -z "$results" ]; then
+            echo "No screenshot differences recorded by Roborazzi."
+          else
+            printf 'type\tdiff_percentage\tgolden\n%s\n' "$results" \
+              | awk -F'\t' '{ printf "%-10s %-16s %s\n", $1, $2, $3 }'
+          fi
+
       - name: Upload reports
         if: failure()
         uses: actions/upload-artifact@v7

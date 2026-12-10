@@ -26,6 +26,8 @@ internal fun createImageLoader(context: PlatformContext): ImageLoader = ImageLoa
     .serviceLoaderEnabled(false)
     .components {
         add(HttpsOnlyInterceptor)
+        // Coil wraps this function in `lazy` when the factory is built: one client, created on
+        // the first image request and shared by all of them.
         add(KtorNetworkFetcherFactory(httpClient = { createImageHttpClient() }))
     }
     .build()

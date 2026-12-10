@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.curio.android.application)
     alias(libs.plugins.curio.android.compose)
     alias(libs.plugins.curio.koin)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -11,6 +12,13 @@ android {
         applicationId = "com.jdsdhp.curio"
         versionCode = 1
         versionName = "0.1.0"
+    }
+
+    testOptions {
+        unitTests {
+            // Robolectric needs the merged resources (strings, fonts) to run the app's screens.
+            isIncludeAndroidResources = true
+        }
     }
 
     buildFeatures {
@@ -28,6 +36,9 @@ dependencies {
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
     implementation(libs.koin.android)
 
     // Images: Coil over the same HTTP stack as the API (Ktor with the CIO engine).
@@ -36,7 +47,10 @@ dependencies {
     implementation(libs.ktor.client.cio)
     implementation(libs.ktor.client.core)
 
+    testImplementation(testFixtures(projects.core.domain))
+    testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.koin.test)
+    testImplementation(libs.robolectric)
     // Types named in AppModuleTest's Koin graph verification.
     testImplementation(libs.ktor.client.core)
 }
