@@ -1,5 +1,6 @@
 package com.jdsdhp.curio.core.data.di
 
+import com.jdsdhp.curio.core.data.cache.ElapsedRealtimeTimeSource
 import com.jdsdhp.curio.core.data.cache.InMemoryTtlCache
 import com.jdsdhp.curio.core.data.remote.CatalogRemoteDataSource
 import com.jdsdhp.curio.core.data.remote.KtorCatalogRemoteDataSource
@@ -23,7 +24,8 @@ val dataModule = module {
     single<CatalogRepository> {
         DefaultCatalogRepository(
             remote = get(),
-            searchCache = InMemoryTtlCache(),
+            // Counts deep sleep too, so the TTL is real elapsed time.
+            searchCache = InMemoryTtlCache(timeSource = ElapsedRealtimeTimeSource),
             ioDispatcher = Dispatchers.IO,
         )
     }
