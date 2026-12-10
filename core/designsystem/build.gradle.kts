@@ -32,9 +32,8 @@ dependencies {
     api(libs.compose.material3)
     api(libs.compose.ui)
 
+    // Coil's compose API only: the app provides the network fetcher (Ktor) to the image loader.
     implementation(libs.coil.compose)
-    // Lets RemoteImage load http(s) URLs out of the box through Coil's singleton image loader.
-    runtimeOnly(libs.coil.network.okhttp)
 
     debugImplementation(libs.compose.ui.test.manifest)
 

@@ -86,7 +86,9 @@ Shapes: 2, 4, 8, 12 and 16 dp radii (extra small to extra large). Spacing: `xs` 
 | `CurioTopAppBar` | title only, with back | Title is a heading; labelled back button that mirrors in RTL |
 
 Material 3 buttons are used as they are. `RemoteImage` loads through Coil's singleton image
-loader; the module ships `coil-network-okhttp` at runtime so that http(s) URLs work out of the box.
+loader. The module depends on `coil-compose` only: to load http(s) URLs, the app adds Coil's Ktor
+network fetcher (`coil-network-ktor3`), which Coil discovers on the classpath, or registers it in
+its own `SingletonImageLoader.Factory`.
 
 ## Guarantees and how they are verified
 
