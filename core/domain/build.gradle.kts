@@ -4,6 +4,13 @@ plugins {
     `java-test-fixtures`
 }
 
+dependencies {
+    // The fake repository suspends calls on a CompletableDeferred; its public API exposes no coroutine types.
+    testFixturesImplementation(libs.kotlinx.coroutines.core)
+
+    testImplementation(libs.kotlinx.coroutines.test)
+}
+
 kover {
     reports {
         verify {
