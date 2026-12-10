@@ -32,8 +32,10 @@ The dependency rule is that dependencies point inwards, towards the domain:
   module but cannot reach the repository implementation, the cache or the DTOs.
 - `:core:designsystem` takes strings, primitives and slots, never domain models.
 - `:app` is the only module that sees both sides. `appModule` includes `dataModule` (which binds
-  `CatalogRepository`), `catalogFeatureModule` (`SearchObjectsUseCase` and `SearchViewModel`) and
-  `imageModule` (the Coil image loader).
+  `CatalogRepository`), `catalogFeatureModule` (`SearchObjectsUseCase`, `GetObjectDetailUseCase`,
+  `SearchViewModel` and `DetailViewModel`) and `imageModule` (the Coil image loader). Navigation
+  between the two screens (`CurioNavDisplay`) also lives in `:app`, so the feature module exposes
+  `SearchRoute` and `DetailRoute` with callbacks and knows nothing about the back stack.
 
 Build settings are shared through convention plugins in `build-logic`
 (`curio.android.application`, `curio.android.library`, `curio.android.compose`,
