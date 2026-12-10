@@ -11,7 +11,7 @@ android {
     defaultConfig {
         applicationId = "com.jdsdhp.curio"
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
     }
 
     testOptions {
