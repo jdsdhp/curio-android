@@ -119,7 +119,7 @@ fun SearchScreen(
                 is SearchUiState.Empty -> ScrollableStatus(contentModifier) {
                     StatusMessage(
                         title = stringResource(R.string.catalog_search_empty_title),
-                        body = stringResource(R.string.catalog_search_empty_body, uiState.query),
+                        body = stringResource(R.string.catalog_search_empty_body, bidiIsolated(uiState.query)),
                         icon = CurioIcons.SearchOff,
                     )
                 }
@@ -156,7 +156,7 @@ private fun ResultList(
                     R.plurals.catalog_search_result_count,
                     results.items.size,
                     formatCount(results.items.size),
-                    results.query,
+                    bidiIsolated(results.query),
                 ),
                 // Announced politely each time a search completes, and a heading to jump to the list.
                 modifier = Modifier.semantics {
@@ -205,3 +205,10 @@ private fun formatCount(count: Int): String {
     val locale = LocalConfiguration.current.locales[0]
     return remember(locale, count) { NumberFormat.getIntegerInstance(locale).format(count.toLong()) }
 }
+
+/**
+ * Wraps text the user typed in Unicode first-strong isolates (FSI … PDI), so a query in another
+ * script direction ("تنين 2" in an English sentence, or "dragon" in an Arabic one) is laid out on
+ * its own and cannot reorder the quotes and words around it. The marks are invisible.
+ */
+private fun bidiIsolated(text: String): String = "\u2068$text\u2069"

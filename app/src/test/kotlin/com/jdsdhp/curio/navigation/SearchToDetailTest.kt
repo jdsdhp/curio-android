@@ -60,7 +60,7 @@ class SearchToDetailTest {
     @get:Rule
     val rules: RuleChain = RuleChain.outerRule(FakeRepositoryRule(repository)).around(composeRule)
 
-    private val resultCount = hasText("2 results for “dragon”")
+    private val resultCount = hasText("2 results for “\u2068dragon\u2069”")
     private val searchField = hasSetTextAction()
     private val detailTitle = isHeading() and hasText("Dragon robe")
 
