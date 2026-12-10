@@ -30,3 +30,7 @@ dependencyResolutionManagement {
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 rootProject.name = "curio"
+
+include(":core:data")
+include(":core:designsystem")
+include(":core:domain")
