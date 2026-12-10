@@ -14,6 +14,13 @@ android {
         versionName = "0.1.0"
     }
 
+    testOptions {
+        unitTests {
+            // Robolectric needs the merged resources (strings, fonts) to run the app's screens.
+            isIncludeAndroidResources = true
+        }
+    }
+
     buildFeatures {
         // BuildConfig.DEBUG sets the Koin log level.
         buildConfig = true
@@ -40,7 +47,10 @@ dependencies {
     implementation(libs.ktor.client.cio)
     implementation(libs.ktor.client.core)
 
+    testImplementation(testFixtures(projects.core.domain))
+    testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.koin.test)
+    testImplementation(libs.robolectric)
     // Types named in AppModuleTest's Koin graph verification.
     testImplementation(libs.ktor.client.core)
 }
