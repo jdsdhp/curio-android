@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.jdsdhp.curio.core.designsystem.theme.CurioTheme
-import com.jdsdhp.curio.feature.catalog.search.SearchRoute
+import com.jdsdhp.curio.navigation.CurioNavDisplay
 
 /** The single activity. Draws edge to edge; screens handle the system bar and keyboard insets. */
 class MainActivity : ComponentActivity() {
@@ -14,8 +14,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             CurioTheme {
-                // Opening an object is wired up with the detail screen and navigation.
-                SearchRoute(onObjectClick = {})
+                CurioNavDisplay()
             }
         }
     }

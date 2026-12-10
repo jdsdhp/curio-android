@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.curio.android.application)
     alias(libs.plugins.curio.android.compose)
     alias(libs.plugins.curio.koin)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -28,6 +29,9 @@ dependencies {
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
     implementation(libs.koin.android)
 
     // Images: Coil over the same HTTP stack as the API (Ktor with the CIO engine).
